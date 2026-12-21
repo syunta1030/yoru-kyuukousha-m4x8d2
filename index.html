@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-512.png">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=overlays-content">
 <title>夜の旧校舎</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#ddd;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;user-select:none}
@@ -54,10 +54,15 @@ button{margin:6px 4px;padding:10px 20px;font-size:18px;touch-action:manipulation
   <label><input type="checkbox" id="calm"> 驚かせる演出をひかえめにする</label>
 </div>
 <div id="lobby" class="ov hide">
-  <div id="lobbyText"></div>
-  <textarea id="outCode" readonly></textarea><button id="copy">このコードをコピー</button>
-  <textarea id="inCode" placeholder="相手から届いたコードを貼り付け"></textarea><button id="useCode">接続する</button>
-  <div style="font-size:13px;color:#c99">同じWi-Fiにつないでください。コードには接続用の情報が含まれます。<br>一緒に遊ぶ相手にだけ送り、SNSなどに載せないでください。</div>
+  <div id="stepNo" style="color:#e0405a;font-size:15px;letter-spacing:.1em"></div>
+  <div id="lobbyText" style="font-size:21px;max-width:92vw"></div>
+  <div id="outBox" class="hide"><textarea id="outCode" readonly rows="2"></textarea><br>
+    <button id="share">LINEなどで送る</button><button id="copy">コピー</button></div>
+  <div id="inBox" class="hide"><textarea id="inCode" inputmode="none" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここに貼り付けられます"></textarea><br>
+    <button id="paste">貼り付けて接続</button></div>
+  <button id="next" class="hide"></button>
+  <div id="lobbyStatus" style="min-height:1.4em;color:#9c9"></div>
+  <div style="font-size:12px;color:#c99">同じWi-Fiにつないでください。コードは一緒に遊ぶ相手にだけ送ってください。</div>
   <button id="cancel">やめる</button>
 </div>
 <div id="stick" class="hide"><i></i></div><button id="run" class="hide">走る</button>
@@ -885,35 +890,54 @@ function sync(dt){
 }
 
 /* ---------- menus ---------- */
-function lobby(text,hostSide){
-  show('lobby');$('lobbyText').textContent=text;$('outCode').value='';$('inCode').value='';
-  $('outCode').classList.toggle('hide',!hostSide);$('copy').classList.toggle('hide',!hostSide);
-  $('inCode').classList.remove('hide');$('useCode').classList.remove('hide');
+// The room is made by exchanging two codes. Each screen shows just one job.
+function step(no,total,text,{out=false,inp=false,next=null}={}){
+  show('lobby');$('stepNo').textContent=total?`ステップ ${no} / ${total}`:'';$('lobbyText').textContent=text;
+  $('outBox').classList.toggle('hide',!out);$('inBox').classList.toggle('hide',!inp);
+  const n=$('next');n.classList.toggle('hide',!next);if(next){n.textContent=next[0];n.onclick=next[1]}
+  $('lobbyStatus').textContent='';$('inCode').value='';
 }
+const status=t=>$('lobbyStatus').textContent=t;
 async function host(m,role){
   initAudio();const n=makeNet(true);n.mode=m;n.me=role;
-  lobby('① 下のコードを友達に送る　② 友達から返ってきたコードを貼って「接続する」',true);
+  step(1,3,'コードを作っています……');
   wire(n.pc.createDataChannel('game'));
   await n.pc.setLocalDescription(await n.pc.createOffer());await gathered(n.pc);
   $('outCode').value=await pack(n.pc.localDescription);
+  step(1,3,'下の「LINEなどで送る」を押して、友達にコードを送ってください',{out:true,next:['送った（次へ）',()=>{
+    step(2,3,'友達から「返信コード」が届いたら、コピーしてから「貼り付けて接続」を押してください',{inp:true});
+    status('友達が接続すると、自動で始まります');
+  }]});
 }
 $('hostH').onclick=()=>{goFull();host('vs',0)};$('hostG').onclick=()=>{goFull();host('vs',1)};$('hostC').onclick=()=>{goFull();host('coop',0)};
-$('join').onclick=()=>{goFull();initAudio();const n=makeNet(false);n.pc.ondatachannel=e=>wire(e.channel);lobby('友達から届いたコードを貼って「接続する」',false)};
-$('useCode').onclick=async()=>{
+$('join').onclick=()=>{goFull();initAudio();const n=makeNet(false);n.pc.ondatachannel=e=>wire(e.channel);
+  step(1,2,'友達から届いたコードを、LINEで長押ししてコピーしてから、「貼り付けて接続」を押してください',{inp:true})};
+async function useCode(text){
   const n=net;if(!n)return;
   try{
-    if(n.host)await n.pc.setRemoteDescription(await unpack($('inCode').value,'answer'));
+    status('読み取っています……');
+    if(n.host){await n.pc.setRemoteDescription(await unpack(text,'answer'));status('接続しています……少し待ってください')}
     else{
-      await n.pc.setRemoteDescription(await unpack($('inCode').value,'offer'));
+      await n.pc.setRemoteDescription(await unpack(text,'offer'));
+      status('返信コードを作っています……');
       await n.pc.setLocalDescription(await n.pc.createAnswer());await gathered(n.pc);
       $('outCode').value=await pack(n.pc.localDescription);
-      for(const i of['outCode','copy'])$(i).classList.remove('hide');
-      for(const i of['inCode','useCode'])$(i).classList.add('hide');
-      $('lobbyText').textContent='このコードを友達に送り返して、そのまま待ってください';
+      step(2,2,'下の「LINEなどで送る」で、この返信コードを友達に送り返してください。送ったら、このまま待ちます',{out:true});
+      status('友達が接続すると、自動で始まります');
     }
-  }catch(e){$('lobbyText').textContent=e.message||'読み取れませんでした'}
+  }catch(e){status('うまくいきませんでした：'+(e.message||'読み取れません')+'（コードを全部コピーしたか確認してください）')}
+}
+$('paste').onclick=async()=>{
+  try{const t=await navigator.clipboard.readText();if(!t)throw 0;$('inCode').value=t;useCode(t)}
+  catch(e){status('自動で貼れませんでした。下の枠を長押しして「ペースト」を押してください');$('inCode').focus()}
 };
-$('copy').onclick=()=>{const t=$('outCode');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>$('copy').textContent='コピーしました',()=>document.execCommand('copy'));setTimeout(()=>$('copy').textContent='このコードをコピー',2000)};
+$('inCode').addEventListener('input',()=>{const t=$('inCode').value.trim();if(t.startsWith('YK1.')&&t.length>100)useCode(t)});
+$('share').onclick=async()=>{
+  const t=$('outCode').value;
+  try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
+  $('copy').click();status('共有に対応していないため、コピーしました。LINEで貼り付けて送ってください');
+};
+$('copy').onclick=()=>{const t=$('outCode');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>status('コピーしました。LINEなどに貼り付けて送ってください'),()=>{document.execCommand('copy');status('コピーしました')})};
 $('cancel').onclick=()=>{closeNet();show('title')};
 $('start').onclick=()=>{goFull();closeNet();initAudio();mode='solo';two=false;me=0;show(null);newGame();lock()};
 $('again').onclick=()=>{initAudio();if(net)hostStart();else{newGame();lock()}};
