@@ -2,9 +2,16 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="夜の旧校舎">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>夜の旧校舎</title>
 <style>
@@ -43,6 +50,7 @@ button{margin:6px 4px;padding:10px 20px;font-size:18px;touch-action:manipulation
   <div><button id="start">1人で遊ぶ</button></div>
   <div><button id="hostH">部屋を作る：対戦（自分は人間）</button><button id="hostG">部屋を作る：対戦（自分はお化け）</button><button id="hostC">部屋を作る：協力</button></div>
   <div><button id="join">友達の部屋に入る</button></div>
+  <div id="installHint" style="font-size:13px;color:#9ab">アドレスバーを消すには：<b>共有ボタン→「ホーム画面に追加」</b>（Androidは「︙」→「アプリをインストール」）から起動してください。</div>
   <label><input type="checkbox" id="calm"> 驚かせる演出をひかえめにする</label>
 </div>
 <div id="lobby" class="ov hide">
@@ -519,6 +527,8 @@ function setup(){
   $('hud').classList.remove('hide');hud();say(mode==='vs'?'人間は逃げろ！　お化けは10秒後に動き出す':'お札を探そう……',4);
 }
 function hud(){$('count').textContent=`お札 ${got} / ${TOTAL}`}
+function goFull(){try{if(matchMedia('(pointer:coarse)').matches&&!matchMedia('(display-mode: fullscreen)').matches&&document.documentElement.requestFullscreen&&!document.fullscreenElement)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 function lock(){if(matchMedia('(pointer:coarse)').matches)return;try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 function solid(x,z){
   const r=.3;
@@ -781,6 +791,7 @@ for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{
 });
 $('run').onpointerdown=e=>{e.preventDefault();touch.run=true};
 for(const n of['pointerup','pointercancel','pointerleave'])$('run').addEventListener(n,()=>touch.run=false);
+if(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('installHint').remove();
 addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ---------- direct phone-to-phone connection ----------
@@ -886,8 +897,8 @@ async function host(m,role){
   await n.pc.setLocalDescription(await n.pc.createOffer());await gathered(n.pc);
   $('outCode').value=await pack(n.pc.localDescription);
 }
-$('hostH').onclick=()=>host('vs',0);$('hostG').onclick=()=>host('vs',1);$('hostC').onclick=()=>host('coop',0);
-$('join').onclick=()=>{initAudio();const n=makeNet(false);n.pc.ondatachannel=e=>wire(e.channel);lobby('友達から届いたコードを貼って「接続する」',false)};
+$('hostH').onclick=()=>{goFull();host('vs',0)};$('hostG').onclick=()=>{goFull();host('vs',1)};$('hostC').onclick=()=>{goFull();host('coop',0)};
+$('join').onclick=()=>{goFull();initAudio();const n=makeNet(false);n.pc.ondatachannel=e=>wire(e.channel);lobby('友達から届いたコードを貼って「接続する」',false)};
 $('useCode').onclick=async()=>{
   const n=net;if(!n)return;
   try{
@@ -904,7 +915,7 @@ $('useCode').onclick=async()=>{
 };
 $('copy').onclick=()=>{const t=$('outCode');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>$('copy').textContent='コピーしました',()=>document.execCommand('copy'));setTimeout(()=>$('copy').textContent='このコードをコピー',2000)};
 $('cancel').onclick=()=>{closeNet();show('title')};
-$('start').onclick=()=>{closeNet();initAudio();mode='solo';two=false;me=0;show(null);newGame();lock()};
+$('start').onclick=()=>{goFull();closeNet();initAudio();mode='solo';two=false;me=0;show(null);newGame();lock()};
 $('again').onclick=()=>{initAudio();if(net)hostStart();else{newGame();lock()}};
 $('endTitleBtn').onclick=toTitle;$('menuBtn').onclick=openMenu;$('resume').onclick=closeMenu;$('toTitle').onclick=toTitle;
 $('restart').onclick=()=>{$('pause').classList.add('hide');initAudio();AC.resume();if(net){hostStart()}else{newGame();lock()}};
