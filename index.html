@@ -46,13 +46,14 @@ small,.note{font-size:13px;color:#cfe0c4}
 <body>
 <canvas id="c"></canvas>
 <button id="menuBtn" class="hide">☰ メニュー</button>
-<div id="title" class="ov"><div id="ver" style="position:absolute;top:8px;right:12px;font:11px sans-serif;color:#fff;opacity:.75;text-shadow:0 1px 2px #000">v1.3 (12/22 00:10)</div>
+<div id="title" class="ov"><div id="ver" style="position:absolute;top:8px;right:12px;font:11px sans-serif;color:#fff;opacity:.75;text-shadow:0 1px 2px #000">v1.4 (12/22 00:57)</div>
   <canvas id="titleHam" width="160" height="130" style="position:static;width:120px;height:98px"></canvas>
   <h1>ハムスター・サバイバー</h1>
   <div>10分間、ジャンガリアンのジャンを生き残らせよう！</div>
   <div class="note" id="bestLine"></div>
   <div><button id="start">はじめる</button><button id="mute" class="sub">音：ON</button></div>
   <div class="note">移動：画面をなぞる／WASD・矢印キー　　攻撃は自動　　レベルアップで強化を選ぼう<br>横向きで遊んでください。大きなひまわりの種を集めて強くなろう。</div>
+  <div><button id="goWar" class="sub">⚔ ハムスター大戦争へ</button></div>
   <div class="note" id="installHint">アドレスバーを消すには：<b>共有ボタン→「ホーム画面に追加」</b>（Androidは「︙」→「アプリをインストール」）</div>
 </div>
 <div id="menu" class="ov hide"><h2>メニュー</h2>
@@ -642,6 +643,7 @@ $('start').onclick=startRun;$('again').onclick=startRun;$('restart').onclick=sta
 $('endTitleBtn').onclick=toTitle;$('toTitle').onclick=toTitle;$('resume').onclick=closeMenu;
 $('menuBtn').onclick=openMenu;$('menuBtn').addEventListener('pointerdown',e=>e.stopPropagation());
 $('mute').onclick=$('mute2').onclick=()=>{initAudio();setMute(!muted)};
+$('goWar').onclick=()=>{location.href='war.html'};
 setMute(muted);showBest();
 if(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('installHint').remove();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
