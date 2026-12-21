@@ -18,6 +18,12 @@ button{font:inherit;font-size:22px;background:#200;color:#eee;border:1px solid #
 #st{width:180px;height:6px;background:#333;margin-top:6px}#st i{display:block;height:100%;background:#9ab}
 .hide{display:none!important}
 #gl{touch-action:none}
+html,body{height:100dvh;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-select:none}
+#menuBtn{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));margin:0;padding:8px 14px;font-size:15px;z-index:5;opacity:.85}
+#hud{left:max(130px,calc(env(safe-area-inset-left) + 120px))!important}
+#rotate{display:none;position:fixed;inset:0;z-index:50;background:#000;color:#eee;align-items:center;justify-content:center;text-align:center;font-size:24px;line-height:2}
+@media (pointer:coarse) and (orientation:portrait){#rotate{display:flex}}
+@media (max-height:520px){.ov h1{font-size:30px;margin:0 0 4px}.ov{line-height:1.4;font-size:14px}.ov button{padding:6px 14px;font-size:15px;margin:3px}textarea{height:44px}#msg{bottom:6%;font-size:17px}}
 textarea{width:min(520px,90vw);height:70px;font:12px monospace;background:#111;color:#ccc;border:1px solid #600}
 button{margin:6px 4px;padding:10px 20px;font-size:18px;touch-action:manipulation}
 #run{position:fixed;right:24px;bottom:24px;width:92px;height:92px;border-radius:50%;margin:0;padding:0;opacity:.6;touch-action:none;-webkit-user-select:none}
@@ -47,8 +53,11 @@ button{margin:6px 4px;padding:10px 20px;font-size:18px;touch-action:manipulation
   <button id="cancel">やめる</button>
 </div>
 <div id="stick" class="hide"><i></i></div><button id="run" class="hide">走る</button>
-<div id="pause" class="ov hide"><h1>一時停止</h1><button id="resume">再開</button></div>
-<div id="end" class="ov hide"><h1 id="endTitle"></h1><div id="endText"></div><button id="again">もう一度</button></div>
+<button id="menuBtn" class="hide" aria-label="メニュー">☰ メニュー</button>
+<div id="pause" class="ov hide"><h1>メニュー</h1><div id="menuNote" style="font-size:14px;color:#c99"></div>
+  <button id="resume">ゲームに戻る</button><button id="restart">最初からやり直す</button><button id="toTitle">タイトルへ戻る</button></div>
+<div id="rotate"><div>📱↻<br>スマホを<b>横向き</b>にしてください</div></div>
+<div id="end" class="ov hide"><h1 id="endTitle"></h1><div id="endText"></div><button id="again">もう一度</button><button id="endTitleBtn">タイトルへ</button></div>
 <script>
 const $=id=>document.getElementById(id);
 const cv=$('gl'),gl=cv.getContext('webgl');
@@ -483,7 +492,7 @@ function newGame(seed=Math.random()*2**31|0){
   const real=Math.random;Math.random=seeded(seed);
   try{setup()}finally{Math.random=real}
   if(net){net.seed=seed;$('hud2').classList.add('hide');$('split').classList.add('hide')}
-  showPads(true);
+  showPads(true);$('menuBtn').classList.remove('hide');
 }
 function setup(){
   TOTAL=mode==='vs'?3:5;makeMap();buildLevel();
@@ -562,7 +571,7 @@ function caught(){
 }
 function finish(t,s){
   if(net&&net.host)send({t:'end',k:ENDS.indexOf(t),got});
-  showPads(false);
+  showPads(false);$('menuBtn').classList.add('hide');
   $('again').classList.toggle('hide',!!net&&!net.host);
   state='end';$('msg').textContent='';document.exitPointerLock&&document.exitPointerLock();
   $('endTitle').textContent=t;$('endText').textContent=s;$('end').classList.remove('hide');
@@ -710,11 +719,32 @@ function renderView(P,me,vx,w,h){
   }
   gl.uniform1f(U.alpha,1);gl.depthMask(true);gl.disable(gl.BLEND);
 }
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code.startsWith('Arrow'))e.preventDefault();if(e.code==='Escape')pause()});
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code.startsWith('Arrow'))e.preventDefault();if(e.code==='Escape')menuOpen()?closeMenu():openMenu()});
 addEventListener('keyup',e=>keys[e.code]=false);
-addEventListener('blur',()=>{keys={};pause()});
-function pause(){if(!net&&state==='play'){state='pause';keys={};$('pause').classList.remove('hide');AC.suspend()}}
-document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement)pause()});
+addEventListener('blur',()=>{keys={};touch.f=touch.s=0;touch.run=false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)keys={}});
+function menuOpen(){return !$('pause').classList.contains('hide')}
+function openMenu(){
+  if(menuOpen()||!['play','pause'].includes(state))return;
+  keys={};touch.f=touch.s=0;touch.run=false;
+  if(!net){state='pause';AC&&AC.suspend()}
+  $('menuNote').textContent=net?'通信対戦中はゲームが止まりません':'';
+  $('restart').classList.toggle('hide',!!net&&!net.host?true:false);
+  $('pause').classList.remove('hide');
+  document.exitPointerLock&&document.exitPointerLock();
+}
+function closeMenu(){
+  $('pause').classList.add('hide');
+  if(!net&&state==='pause'){state='play';AC&&AC.resume()}
+  lock();
+}
+function toTitle(){
+  closeNet();state='title';$('pause').classList.add('hide');$('end').classList.add('hide');
+  showPads(false);$('menuBtn').classList.add('hide');$('hud').classList.add('hide');$('msg').textContent='';
+  document.exitPointerLock&&document.exitPointerLock();show('title');
+}
+const pause=openMenu;
+document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&!matchMedia('(pointer:coarse)').matches)openMenu()});
 addEventListener('mousemove',e=>{
   if(state!=='play'||!(document.pointerLockElement||e.buttons))return;
   const p=players[me];if(p.down||e.sourceCapabilities?.firesTouchEvents)return;
@@ -783,7 +813,7 @@ function makeNet(host){
   return net;
 }
 function closeNet(){if(net){const n=net;net=null;try{n.pc.close()}catch(e){}}}
-function lost(){closeNet();state='title';showPads(false);show('title');$('hud').classList.add('hide');say('');alert('接続が切れました。もう一度つないでください。')}
+function lost(){closeNet();state='title';showPads(false);$('menuBtn').classList.add('hide');show('title');$('hud').classList.add('hide');say('');alert('接続が切れました。もう一度つないでください。')}
 function wire(ch){
   net.ch=ch;
   ch.onopen=()=>{net.open=true;if(net.host)hostStart();else $('lobbyText').textContent='接続しました。開始を待っています……'};
@@ -876,7 +906,9 @@ $('copy').onclick=()=>{const t=$('outCode');t.select();(navigator.clipboard?navi
 $('cancel').onclick=()=>{closeNet();show('title')};
 $('start').onclick=()=>{closeNet();initAudio();mode='solo';two=false;me=0;show(null);newGame();lock()};
 $('again').onclick=()=>{initAudio();if(net)hostStart();else{newGame();lock()}};
-$('resume').onclick=()=>{$('pause').classList.add('hide');state='play';AC.resume();lock()};
+$('endTitleBtn').onclick=toTitle;$('menuBtn').onclick=openMenu;$('resume').onclick=closeMenu;$('toTitle').onclick=toTitle;
+$('restart').onclick=()=>{$('pause').classList.add('hide');initAudio();AC.resume();if(net){hostStart()}else{newGame();lock()}};
+for(const b of['menuBtn'])$(b).addEventListener('pointerdown',e=>e.stopPropagation());
 let last=0;
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000||0);last=now;
