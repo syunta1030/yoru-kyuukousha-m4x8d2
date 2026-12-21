@@ -196,19 +196,61 @@ function se(n){
   if(n==='win')arp([523,659,784,1047,1319],.12,'square',.14);
   if(n==='lose')arp([392,330,262,196],.22,'triangle',.2);
 }
-const MEL=[0,4,7,9,7,4,0,-3, 2,5,9,12,9,5,2,0, 4,7,11,12,11,7,4,2, 0,2,4,7,4,2,0,-3];
-const BASS=[-24,-24,-19,-19,-22,-22,-17,-19];
+const _=null;
+// note numbers are semitones from A4
+const M_MAJ=[0,4,7,9,7,4,0,-3, 2,5,9,12,9,5,2,0, 4,7,11,12,11,7,4,2, 0,2,4,7,4,2,0,-3];
+const M_MIN=[0,3,7,12,10,7,3,0, -4,0,3,8,7,3,0,-4, -9,-5,0,3,7,3,0,-5, -2,2,5,10,9,5,2,-2];
+const M_EPIC=[0,_,7,_,12,_,10,8, 7,_,3,_,5,7,8,_, 3,_,7,_,12,_,15,14, 12,_,10,_,8,7,_,_];
+const M_FINAL=[12,12,0,12,10,12,8,7, 12,12,0,12,15,14,12,10, 8,8,-4,8,7,8,3,5, 7,7,-5,7,10,9,7,2];
+const ROOT_MAJ=[-24,-19,-22,-17],ROOT_MIN=[-24,-28,-21,-26];
+// the music grows with the clock: calm -> busy -> dark -> epic -> final boss
+const MSTAGE=[
+ {from:0,bpm:128,mel:M_MAJ,roots:ROOT_MAJ,wave:'square',lv:.05,kick:1},
+ {from:150,bpm:134,mel:M_MAJ,roots:ROOT_MAJ,wave:'square',lv:.055,arp:1,pad:1,kick:1,hat:1},
+ {from:300,bpm:142,mel:M_MIN,roots:ROOT_MIN,wave:'sawtooth',lv:.05,arp:1,pad:2,kick:2,hat:1,minor:1,snare:1},
+ {from:450,bpm:152,mel:M_EPIC,roots:ROOT_MIN,wave:'sawtooth',lv:.07,oct:1,pad:3,kick:2,hat:1,minor:1,stab:1,snare:1,choir:1,long:1},
+ {from:555,bpm:168,mel:M_FINAL,roots:ROOT_MIN,wave:'sawtooth',lv:.08,oct:1,fifth:1,pad:3,kick:3,hat:1,minor:1,stab:1,snare:2,choir:1,siren:1,trem:1}
+];
 const hz=n=>440*Math.pow(2,n/12);
+function padVoice(f,t,len,vol,type){
+  const o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.value=f;o.detune.value=Math.random()*14-7;
+  v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(vol,t+len*.4);v.gain.exponentialRampToValueAtTime(.0001,t+len);
+  o.connect(v);v.connect(bus);o.start(t);o.stop(t+len+.05);
+}
+function nz(t,len,vol,freq,kind){
+  const n=AC.createBufferSource(),f=AC.createBiquadFilter(),v=AC.createGain();n.buffer=noiseBuf;f.type=kind;f.frequency.value=freq;
+  v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+len);n.connect(f);f.connect(v);v.connect(bus);n.start(t);n.stop(t+len+.02);
+}
+function mStage(){let s=MSTAGE[0];for(const x of MSTAGE)if(G.t>=x.from)s=x;return s}
 function music(){
   if(!AC||state!=='play'||!G)return;
-  const boss=G.enemies.some(e=>e.d.boss),step=60/(boss?158:128)/2;
+  const s=mStage(),boss=G.enemies.some(e=>e.d.boss),step=60/(s.bpm+(boss?6:0))/2;
   if(nextT<AC.currentTime)nextT=AC.currentTime+.05;
   while(nextT<AC.currentTime+.15){
-    const i=beat%32,t=nextT;
-    if(i%2===0)tone(hz(MEL[i]+(boss?-12:0)),t,step*1.7,boss?'sawtooth':'square',.05,bus);
-    if(i%4===0)tone(hz(BASS[(i>>2)%8]),t,step*3.4,'triangle',.16,bus);
-    if(i%8===0)tone(70,t,.12,'sine',.5,bus,38);
-    if(i%8===4){const n=AC.createBufferSource(),f=AC.createBiquadFilter(),v=AC.createGain();n.buffer=noiseBuf;f.type='highpass';f.frequency.value=3000;v.gain.setValueAtTime(.12,t);v.gain.exponentialRampToValueAtTime(.001,t+.08);n.connect(f);f.connect(v);v.connect(bus);n.start(t);n.stop(t+.1)}
+    const i=beat%32,t=nextT,bar=i>>3,root=s.roots[bar],third=s.minor?15:16;
+    const note=s.mel[i];
+    if(note!==_){
+      const len=step*(s.long?2.6:1.7);
+      tone(hz(note),t,len,s.wave,s.lv,bus);
+      if(s.oct)tone(hz(note+12),t,len,'square',s.lv*.5,bus);
+      if(s.fifth)tone(hz(note+7),t,len,'sawtooth',s.lv*.4,bus);
+    }
+    if(i%2===0)tone(hz(root+(i%4?12:0)),t,step*1.5,'triangle',.16,bus);
+    if(s.stab&&i%4===0)tone(hz(root+7),t,step*1.6,'sawtooth',.06,bus);
+    if(s.arp&&i%2===1){const ch=[0,7,12,third];tone(hz(root+24+ch[(i>>1)%4]),t,step*1.2,'triangle',.045,bus)}
+    if(i%8===0){
+      if(s.pad){const v=[0,.025,.035,.05][s.pad];for(const c of[0,7,12,third])padVoice(hz(root+12+c),t,step*8.2,v,s.pad>=3?'sawtooth':'triangle')}
+      if(s.choir){padVoice(hz(root+24),t,step*8.2,.045,'sine');padVoice(hz(root+31),t,step*8.2,.035,'sine')}
+      if(s.stab)for(const c of[0,7,third])tone(hz(root+12+c),t,step*2,'sawtooth',.045,bus);
+      if(s.siren)tone(300,t,step*8,'sawtooth',.025,bus,1500);
+    }
+    if(s.trem)tone(hz(root+24),t,step*.9,'triangle',.03,bus);
+    const k=s.kick;
+    if(k===1?i%8===0:k===2?i%4===0:i%2===0)tone(72,t,.14,'sine',.5,bus,38);
+    if(s.kick===3&&i>=28)tone(110,t,.1,'sine',.4,bus,50);
+    const sn=s.snare||(i%8===4&&!s.hat?1:0);
+    if((s.snare===2?i%4===2:i%8===4))nz(t,s.snare?.12:.08,s.snare?.2:.12,s.snare?1800:3000,s.snare?'bandpass':'highpass');
+    if(s.hat&&i%2===1)nz(t,.03,.08,7000,'highpass');
     beat++;nextT+=step;
   }
 }
