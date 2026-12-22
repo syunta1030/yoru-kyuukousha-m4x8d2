@@ -59,13 +59,13 @@ small,.note{font-size:13px;color:#cfe0c4}
 <canvas id="gl"></canvas>
 <canvas id="c"></canvas>
 <button id="menuBtn" class="hide">☰ メニュー</button>
-<div id="title" class="ov"><div style="position:absolute;top:8px;right:12px;font:11px sans-serif;color:#fff;opacity:.75;text-shadow:0 1px 2px #000">v4.0 3D (12/22 22:04)</div>
+<div id="title" class="ov"><div style="position:absolute;top:8px;right:12px;font:11px sans-serif;color:#fff;opacity:.75;text-shadow:0 1px 2px #000">v4.1 3D (12/22 22:22)</div>
   <div id="titleSpace"></div>
   <h1>ハムスター大戦争 3D</h1><div class="note" id="noGL"></div>
   <div>5匹で出発！ 敵を倒してお金をため、下のボタンで仲間を召喚。敵陣のボスを倒せ！（全10ステージ）</div>
   <div class="note" id="saveLine"></div>
   <div><button id="start">はじめから</button><button id="cont" class="hide">つづきから</button><button id="mute" class="sub">音：ON</button></div>
-  <div class="note">移動：画面をなぞる／WASD・矢印キー　　戦闘は自動　　旗を持つジャンについていく軍隊を率います。ジャンも自動で攻撃し、レベルアップで自動的に強くなります<br>倒した敵は 10% で仲間に（伝説4%・スーパー2%・神1%）。ジャンが倒れたら負け。仲間は次のステージへ引き継ぎ！</div>
+  <div class="note">移動：画面をなぞる／WASD・矢印キー　　戦闘は自動　　旗を持つジャンについていく軍隊を率います。ジャンも自動で攻撃し、レベルアップで自動的に強くなります<br>倒した敵は 5% で仲間に（伝説4%・スーパー2%・神1%）。ジャンが倒れたら負け。仲間は次のステージへ引き継ぎ！</div>
   <div><button id="go2d" class="sub">2D版へ</button><button id="goSurv" class="sub">🐹 ハムスター・サバイバーへ</button></div>
   <div class="note" id="installHint">アドレスバーを消すには：<b>共有ボタン→「ホーム画面に追加」</b>（Androidは「︙」→「アプリをインストール」）</div>
 </div>
@@ -206,10 +206,10 @@ function music(){
 /* ================= units ================= */
 const ROAD=300,CELL=64,MAXU=600,STAGES=10;
 const UT={
- melee:{n:'近距離',r:14,hp:72,dmg:9,rng:24,cd:.7,sp:92,rec:.1,pal:'golden'},
- ranged:{n:'遠距離',r:13,hp:34,dmg:7,rng:190,cd:.9,sp:84,rec:.1,pal:'robo',proj:'seed'},
- mage:{n:'魔法',r:13,hp:30,dmg:13,rng:150,cd:1.5,sp:78,rec:.1,pal:'blue',proj:'fire',splash:55},
- brute:{n:'ムキムキ',r:27,hp:560,dmg:60,rng:40,cd:.85,sp:95,rec:.1,pal:'chinese',aoe:62},
+ melee:{n:'近距離',r:14,hp:72,dmg:9,rng:24,cd:.7,sp:92,rec:.05,pal:'golden'},
+ ranged:{n:'遠距離',r:13,hp:34,dmg:7,rng:190,cd:.9,sp:84,rec:.05,pal:'robo',proj:'seed'},
+ mage:{n:'魔法',r:13,hp:30,dmg:13,rng:150,cd:1.5,sp:78,rec:.05,pal:'blue',proj:'fire',splash:55},
+ brute:{n:'ムキムキ',r:27,hp:560,dmg:60,rng:40,cd:.85,sp:95,rec:.05,pal:'chinese',aoe:62},
  legend:{n:'伝説',r:21,hp:1000,dmg:100,rng:72,cd:.55,sp:170,rec:.04,pal:'legend',aoe:80},
  super:{n:'スーパー',r:23,hp:2400,dmg:170,rng:280,cd:.4,sp:260,rec:.02,pal:'super',proj:'beam',nova:150},
  god:{n:'神',r:27,hp:12000,dmg:850,rng:340,cd:.4,sp:300,rec:.01,pal:'god',proj:'beam',nova:240},
@@ -333,9 +333,9 @@ function buildStage(stage,army){
   G={shake:0,gold:150+stage*60,cdn:{},HU:{t:'hero',ally:true,x:120,y:0,r:19,hp:heroMax(),max:heroMax(),fl:0,dead:false},heroStart:JSON.stringify(HERO),hw:{shot:0,nova:0,bolt:0,orb:0},orbA:0,orbHit:new Map(),stage,LEN,fx:120,fy:0,U:[],E:[],P:[],F:[],t:0,kills:0,got:0,gotBy:{},banner:'ステージ '+stage+'／'+STAGES,bannerT:3,spawnT:3,fortT:4,startArmy:army.slice(),leash:260,near:false,kingNear:false,king:null,done:false,face:1};
   for(const t of army){const u=newUnit(t,true,rnd(40,180),rnd(-80,80),allyHp());setSlot(u);G.U.push(u)}
   // squads standing along the road
-  for(let x=800;x<LEN-480;x+=rnd(240,340)){const n=Math.min(70,Math.round((2+Math.floor(stage*.8)+(Math.random()*3|0))*F));const cy=rnd(-150,150);for(let i=0;i<n;i++)spawnE(rollType(stage),x+rnd(-50,50),clamp(cy+rnd(-90,90),-ROAD+20,ROAD-20),false)}
+  for(let x=800;x<LEN-480;x+=rnd(240,340)){const n=Math.min(110,Math.round((2+Math.floor(stage*.8)+(Math.random()*3|0))*F));const cy=rnd(-150,150);for(let i=0;i<n;i++)spawnE(rollType(stage),x+rnd(-50,50),clamp(cy+rnd(-90,90),-ROAD+20,ROAD-20),false)}
   // the king and his guards
-  const k=newUnit('b'+stage,false,LEN-150,0);k.hp=k.max=1500+stage*900+stage*stage*250;k.dmg=12+stage*4;k.act=false;k.bt=4;k.st=7;G.E.push(k);G.king=k;
+  const k=newUnit('b'+stage,false,LEN-150,0);k.hp=k.max=(1500+stage*900+stage*stage*250)*3;k.dmg=16+stage*5;k.act=false;k.bt=4;k.st=7;k.gt=7;k.gc=0;G.E.push(k);G.king=k;
   const ng=(5+stage)*(F>1?2:1);for(let i=0;i<ng;i++){const a=i/ng*6.283,rr=95+(i%3)*45;spawnE(rollType(stage),LEN-150+Math.cos(a)*rr,Math.sin(a)*rr*1.1,false)}
   G.nextTrack=0;
 }
@@ -437,10 +437,10 @@ function update(dt){
   const s=G.stage,F=EF(s);
   G.spawnT-=dt;
   if(G.spawnT<=0&&!G.done){G.spawnT=Math.max(2.2,5.5-s*.35);
-    if(G.fx+800<G.LEN-300&&G.E.length<Math.min(460,(40+s*4)*F)){const n=Math.round((1+Math.floor(s/2)+(Math.random()*3|0))*F);for(let i=0;i<n;i++)spawnE(rollType(s),G.fx+700+rnd(0,80),rnd(-ROAD+30,ROAD-30),true)}}
+    if(G.fx+800<G.LEN-300&&G.E.length<Math.min(700,(40+s*4)*F)){const n=Math.round((1+Math.floor(s/2)+(Math.random()*3|0))*F);for(let i=0;i<n;i++)spawnE(rollType(s),G.fx+700+rnd(0,80),rnd(-ROAD+30,ROAD-30),true)}}
   G.fortT-=dt;
   if(G.fortT<=0&&!G.done){G.fortT=Math.max(2.5,6-s*.3);
-    if(G.LEN-G.fx<950&&G.E.length<Math.min(480,(45+s*4)*F)){for(let i=0;i<Math.round((1+(s>4?1:0))*F);i++)spawnE(rollType(s),G.LEN-30,rnd(-120,120),true)}}
+    if(G.LEN-G.fx<950&&G.E.length<Math.min(750,(45+s*4)*F)){for(let i=0;i<Math.round((1+(s>4?1:0))*F);i++)spawnE(rollType(s),G.LEN-30,rnd(-120,120),true)}}
   // status for music / hud
   G.near=G.E.some(e=>Math.abs(e.x-G.fx)<420&&Math.abs(e.y-G.fy)<420);G.kingNear=!!(G.king&&!G.king.dead&&Math.abs(G.king.x-G.fx)<700);
   // effects
@@ -516,7 +516,7 @@ function applyOpt(o){
 }
 function choose(i){if(state!=='levelup'||!CUR[i])return;applyOpt(CUR[i]);HERO.pend--;$('lv').classList.add('hide');state='play'}
 
-const EF=s=>s<3?1:4+(s-3)*.85;
+const EF=s=>s<3?1:6+(s-3)*1.3;
 const GOLD={melee:8,ranged:10,mage:12,brute:40,legend:150,super:400,god:1500};
 const SHOP=[['melee',60,.6],['ranged',90,.9],['mage',130,1.2],['brute',450,4],['legend',1800,15]];
 function heroMax(){return Math.round((160+(HERO.lv-1)*14)*(1+.25*(HERO.P.body||0)))}
@@ -529,6 +529,11 @@ function buy(t){
 }
 function bossSkills(u,dt){
   const s=G.stage;u.bt-=dt;u.st-=dt;
+  // all-out attack: warns, then hits the whole army and Jan at once
+  if(u.gc>0){u.gc-=dt;if(Math.random()<dt*5)ring(u.x,u.y,u.r*3,'#ff3a1a');
+    if(u.gc<=0){const d1=14+s*5,d2=6+s*2.5;for(const a of G.U){if(a.dead)continue;hit(a,d1,false);if(Math.random()<.35)G.F.push({k:1,x:a.x,y:a.y,R:a.r*2.2,l:.5,m:.5,c:'#ff3a1a'})}
+      hit(G.HU,d2,false);G.shake=.8;G.flash=.55;se('boom');se('lose');ring(u.x,u.y,700,'#ff3a1a')}}
+  else{u.gt-=dt;if(u.gt<=0){u.gt=Math.max(6,12-s*.5);u.gc=1.6;G.banner='⚠ '+UT[u.t].n+'の全体攻撃！';G.bannerT=1.6}}
   if(s>=3&&u.bt<=0){u.bt=Math.max(1.6,4.2-s*.25);const t=nearest(gA,u.x,u.y,700);if(t){const n=3+Math.floor(s/2),base=Math.atan2(t.y-u.y,t.x-u.x);
     for(let i=0;i<n;i++){const a=base+(i-(n-1)/2)*.16;G.P.push({x:u.x,y:u.y,vx:Math.cos(a)*300,vy:Math.sin(a)*300,dmg:8+s*3,ally:false,k:'bfire',life:2.4,splash:40,hit:null})}se('shot')}}
   if(s>=5&&u.st<=0){u.st=Math.max(4,9-s*.4);const n=2+s;for(let i=0;i<n;i++){const a=Math.random()*6.283;spawnE(rollType(s),u.x+Math.cos(a)*(u.r+30),u.y+Math.sin(a)*(u.r+30),true)}ring(u.x,u.y,u.r+60,'#b05aff');G.banner=UT[u.t].n+'が手下を呼んだ！';G.bannerT=1.2}
@@ -927,6 +932,7 @@ function overlay(info){
   for(const u of info.hp){const p=proj(u.x,u.r*2.35,u.y);if(!p)continue;const w=clamp(u.r*1.6*600/p[2],14,60);bar(p[0]-w/2,p[1],w,u.r>30?7:4,u.hp/u.max,u.ally?'#5ad8ff':'#ff5a4a','#0009')}
   {const HU=G.HU,p=proj(HU.x,HU.r*2.6,HU.y);if(p)bar(p[0]-22,p[1],44,5,HU.hp/HU.max,'#ff6b6b','#0009')}
   for(const f of info.tx){const a=Math.max(0,f.l/f.m),p=proj(f.x,40+(1-a)*40,f.y);if(!p)continue;g.globalAlpha=Math.min(1,a*2);txt(f.s,p[0],p[1],f.size,f.c);g.globalAlpha=1}
+  if(G.flash>0){G.flash-=dtR;g.fillStyle=`rgba(255,40,20,${Math.min(.5,G.flash)})`;g.fillRect(0,0,W,H)}
   hud();
 }
 let lastInfo={hp:[],tx:[]};
