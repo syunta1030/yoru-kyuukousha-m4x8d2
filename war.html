@@ -55,14 +55,14 @@ small,.note{font-size:13px;color:#cfe0c4}
 <body>
 <canvas id="c"></canvas>
 <button id="menuBtn" class="hide">☰ メニュー</button>
-<div id="title" class="ov"><div style="position:absolute;top:8px;right:12px;font:11px sans-serif;color:#fff;opacity:.75;text-shadow:0 1px 2px #000">v3.0 (12/22 01:27)</div>
+<div id="title" class="ov"><div style="position:absolute;top:8px;right:12px;font:11px sans-serif;color:#fff;opacity:.75;text-shadow:0 1px 2px #000">v3.1 (12/22 22:04)</div>
   <canvas id="titleHam" width="560" height="110" style="position:static;width:420px;height:83px;max-width:92vw"></canvas>
   <h1>ハムスター大戦争</h1>
   <div>5匹で出発！ 敵を倒してお金をため、下のボタンで仲間を召喚。敵陣のボスを倒せ！（全10ステージ）</div>
   <div class="note" id="saveLine"></div>
   <div><button id="start">はじめから</button><button id="cont" class="hide">つづきから</button><button id="mute" class="sub">音：ON</button></div>
   <div class="note">移動：画面をなぞる／WASD・矢印キー　　戦闘は自動　　旗を持つジャンについていく軍隊を率います。ジャンも自動で攻撃し、レベルアップで強化を選べます<br>倒した敵は 10% で仲間に（伝説4%・スーパー2%・神1%）。ジャンが倒れたら負け。仲間は次のステージへ引き継ぎ！</div>
-  <div><button id="goSurv" class="sub">🐹 ハムスター・サバイバーへ</button></div>
+  <div><button id="go3d">🎮 3D版で遊ぶ</button><button id="goSurv" class="sub">🐹 ハムスター・サバイバーへ</button></div>
   <div class="note" id="installHint">アドレスバーを消すには：<b>共有ボタン→「ホーム画面に追加」</b>（Androidは「︙」→「アプリをインストール」）</div>
 </div>
 <div id="shop" class="hide"><div id="wallet">💰 0 円</div><div id="shopBtns"></div></div>
@@ -672,7 +672,7 @@ $('restart').onclick=()=>{if(G)retryStage()};$('endMain').onclick=()=>{endAct()}
 $('endTitleBtn').onclick=toTitle;$('toTitle').onclick=toTitle;$('resume').onclick=closeMenu;
 $('menuBtn').onclick=openMenu;$('menuBtn').addEventListener('pointerdown',e=>e.stopPropagation());
 $('mute').onclick=$('mute2').onclick=()=>{initAudio();setMute(!muted)};
-$('goSurv').onclick=()=>{location.href='index.html'};
+$('goSurv').onclick=()=>{location.href='index.html'};$('go3d').onclick=()=>{location.href='war3d.html'};
 setMute(muted);showSave();
 if(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('installHint').remove();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
