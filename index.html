@@ -38,7 +38,7 @@ button:active{background:#5a0a0a}
  <div><button id="start">はじめから</button><button id="cont" class="hide">つづきから</button><button id="mute">音：ON</button></div>
  <div class="note">移動：左スティック（WASD）／視点：右スティック・画面ドラッグ（マウス）／走る：Shift・走るボタン／調べる：E・クリック・調べるボタン</div>
  <div class="note" id="noGL"></div>
- <div class="note" style="opacity:.6">v6.8 (12/23 23:14)　※この物語はフィクションです</div>
+ <div class="note" style="opacity:.6">v6.9 (12/23 23:16)　※この物語はフィクションです</div>
 </div>
 <div id="modal" class="ov hide"><div id="mbox"></div></div>
 <div id="rotate"><div>📱↻<br>横向きにしてください</div></div>
@@ -265,25 +265,25 @@ function furnish(F,R,box,quad){const G=F.g,s=R.s,north=R.north,ys=[];for(let y=R
 
 /* ---- real staircases: two flights and a landing per floor, at both ends of the corridor ---- */
 const STAIR=[{A:[2,4],B:[4,6],div:4},{A:[68,70],B:[66,68],div:68}];
-const hA=z=>(14-z)/10*2,hB=z=>2+(z-4)/10*2;
+const ZE=14,FLEN=3.6,ZL1=ZE-FLEN,ZL0=ZL1-2;const hA=z=>clamp((ZE-z)/FLEN,0,1)*2,hB=z=>2+clamp((z-ZL1)/FLEN,0,1)*2;
 function inShaft(x,z){if(z<2||z>14)return null;for(const s of STAIR)if(x>=Math.min(s.A[0],s.B[0])&&x<=Math.max(s.A[1],s.B[1]))return s;return null}
 function surfAt(x,z,yr){const s=inShaft(x,z);
   if(!s){const k=clamp(Math.round(yr/FH),0,2);return Math.abs(yr-k*FH)<1.1?k*FH:null}
-  let best=null,bd=.8;const cand=[];for(let k=0;k<2;k++){if(z<=4)cand.push(k*FH+2);else{if(x>=s.A[0]&&x<s.A[1])cand.push(k*FH+hA(z));if(x>=s.B[0]&&x<s.B[1])cand.push(k*FH+hB(z))}}
+  if(z<ZL0+.25)return null;let best=null,bd=.8;const cand=[];for(let k=0;k<2;k++){if(z<=ZL1)cand.push(k*FH+2);else{if(x>=s.A[0]&&x<s.A[1])cand.push(k*FH+hA(z));if(x>=s.B[0]&&x<s.B[1])cand.push(k*FH+hB(z))}}
   if(z>13.6){for(let k=0;k<3;k++)cand.push(k*FH)}
   for(const c of cand){const d=Math.abs(c-yr);if(d<bd){bd=d;best=c}}return best}
-function divBlock(x0,z0,x1,z1){const s=inShaft(x1,z1)||inShaft(x0,z0);if(!s||Math.max(z0,z1)<4.15)return false;return(x0-s.div)*(x1-s.div)<0||Math.abs(x1-s.div)<.12}
+function divBlock(x0,z0,x1,z1){const s=inShaft(x1,z1)||inShaft(x0,z0);if(!s||Math.max(z0,z1)<ZL1+.15)return false;return(x0-s.div)*(x1-s.div)<0||Math.abs(x1-s.div)<.12}
 let STAIRMESH=null;
 function buildStairs(){const B={},P=m=>B[m]||(B[m]=[]);
   const quad=(m,a,b,c,d,n,u0,v0,u1,v1)=>{const A=P(m);for(const[p,u,v]of[[a,u0,v0],[b,u1,v0],[c,u1,v1],[a,u0,v0],[c,u1,v1],[d,u0,v1]])A.push(p[0],p[1],p[2],n[0],n[1],n[2],u,v)};
   const box=(m,x0,y0,z0,x1,y1,z1,us=1)=>{quad(m,[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1],[0,1,0],0,0,(x1-x0)*us,(z1-z0)*us);quad(m,[x0,y1,z1],[x1,y1,z1],[x1,y0,z1],[x0,y0,z1],[0,0,1],0,0,(x1-x0)*us,(y1-y0)*us);quad(m,[x1,y1,z0],[x0,y1,z0],[x0,y0,z0],[x1,y0,z0],[0,0,-1],0,0,(x1-x0)*us,(y1-y0)*us);
     quad(m,[x0,y1,z0],[x0,y1,z1],[x0,y0,z1],[x0,y0,z0],[-1,0,0],0,0,(z1-z0)*us,(y1-y0)*us);quad(m,[x1,y1,z1],[x1,y1,z0],[x1,y0,z0],[x1,y0,z1],[1,0,0],0,0,(z1-z0)*us,(y1-y0)*us);quad(m,[x0,y0,z1],[x1,y0,z1],[x1,y0,z0],[x0,y0,z0],[0,-1,0],0,0,1,1)};
-  const N=30,dz=10/N;
+  const N=12,dz=FLEN/N;
   for(const s of STAIR){for(let k=0;k<2;k++){const b=k*FH;
-    for(let i=0;i<N;i++){const tA=b+(i+1)*2/N;box('stairs',s.A[0],tA-.28,14-(i+1)*dz,s.A[1],tA,14-i*dz,.5);const tB=b+2+(i+1)*2/N;box('stairs',s.B[0],tB-.28,4+i*dz,s.B[1],tB,4+(i+1)*dz,.5)}
-    box('floorC',Math.min(s.A[0],s.B[0]),b+1.75,2,Math.max(s.A[1],s.B[1]),b+2,4);
-    box('wall',s.div-.08,b-.02,4,s.div+.08,b+FH+.02,14);box('metal',s.div-.05,b+FH+.02,4,s.div+.05,b+FH+.12,14)}
-   for(let k=0;k<3;k++){const b=k*FH,x0=Math.min(s.A[0],s.B[0]),x1=Math.max(s.A[1],s.B[1]);quad('wall',[x1,b+FH,14],[x0,b+FH,14],[x0,b+WT,14],[x1,b+WT,14],[0,0,-1],0,0,1,.33);
+    for(let i=0;i<N;i++){const tA=b+(i+1)*2/N;box('stairs',s.A[0],tA-.4,ZE-(i+1)*dz,s.A[1],tA,ZE-i*dz,.5);const tB=b+2+(i+1)*2/N;box('stairs',s.B[0],tB-.4,ZL1+i*dz,s.B[1],tB,ZL1+(i+1)*dz,.5)}
+    box('floorC',Math.min(s.A[0],s.B[0]),b+1.75,ZL0,Math.max(s.A[1],s.B[1]),b+2,ZL1);
+    box('wall',s.div-.08,b-.02,ZL1,s.div+.08,b+FH+.02,14);box('metal',s.div-.05,b+FH+.02,ZL1,s.div+.05,b+FH+.12,14)}
+   for(let k=0;k<3;k++){const b=k*FH,x0=Math.min(s.A[0],s.B[0]),x1=Math.max(s.A[1],s.B[1]);quad('wall',[x0,b+FH,ZL0],[x1,b+FH,ZL0],[x1,b-.01,ZL0],[x0,b-.01,ZL0],[0,0,1],0,0,1,.33);if(k===0)box('floorC',x0,-.02,ZL0,x1,0,ZE);quad('wall',[x1,b+FH,14],[x0,b+FH,14],[x0,b+WT,14],[x1,b+WT,14],[0,0,-1],0,0,1,.33);
      if(k>0){quad('wall',[x0,b,14.02],[x1,b,14.02],[x1,b-1,14.02],[x0,b-1,14.02],[0,0,1],0,0,1,.33)}}
    const b=2*FH;box('metal',s.A[0],b+.95,13.85,s.A[1],b+1.02,13.95);for(let x=s.A[0]+.2;x<s.A[1];x+=.4)box('metal',x,b,13.87,x+.03,b+.95,13.93)}
   STAIRMESH={};for(const m in B)STAIRMESH[m]=geoBuf(B[m],8)}
@@ -525,7 +525,7 @@ function collide(o,f,r=.3){const G=FLOORS[f].g;const cx=Math.floor(o.x/CS),cz=Ma
 function moveBody(o,dx,dz,r){const tryM=(nx,nz)=>{const s=surfAt(nx,nz,o.y);if(s===null||Math.abs(s-o.y)>.75||divBlock(o.x,o.z,nx,nz))return;o.x=nx;o.z=nz;o.y=s};
   tryM(o.x+dx,o.z);tryM(o.x,o.z+dz);const k=clamp(Math.round(o.y/FH),0,2);const ox=o.x,oz=o.z;collide(o,k,r);if(divBlock(ox,oz,o.x,o.z)){o.x=ox;o.z=oz}const s=surfAt(o.x,o.z,o.y);if(s!==null)o.y=s}
 const LINKS=[[1,7,2,7,'w'],[34,7,33,7,'e']];
-function stairPts(side,up,f){const w=side==='w',xa=w?3:69,xb=w?5:67,b=f*FH;let p=[[xa,15,0],[xa,13.6,0],[xa,4,2],[xa,3,2],[xb,3,2],[xb,4,2],[xb,14.4,4],[xb,15,4]];if(!up)p=p.reverse().map(q=>[q[0],q[1],q[2]-FH]);return p.map(q=>[q[0],q[1],q[2]+b])}
+function stairPts(side,up,f){const w=side==='w',xa=w?3:69,xb=w?5:67,b=f*FH;let p=[[xa,15,0],[xa,14,0],[xa,ZL1,2],[xa,ZL1-.9,2],[xb,ZL1-.9,2],[xb,ZL1,2],[xb,14,4],[xb,15,4]];if(!up)p=p.reverse().map(q=>[q[0],q[1],q[2]-FH]);return p.map(q=>[q[0],q[1],q[2]+b])}
 /* ---- pathfinding over all floors ---- */
 const NN=3*MW*MH;const nid=(f,x,y)=>(f*MH+y)*MW+x;
 function bfs(tf,tx,ty){const D=new Int16Array(NN).fill(-1),Q=new Int32Array(NN);let h=0,t=0;const s=nid(tf,tx,ty);D[s]=0;Q[t++]=s;
@@ -579,11 +579,11 @@ function updNPC(n,dt){if(n.mode==='off'||n.mode==='gone'||n.mode==='idle')return
   if(n.mode==='patrol'){n.pose={ph:n.ph,amp:.6};if(see&&Math.hypot(PL.x-n.x,PL.z-n.z)<12){startChase(n);AUD.sting();return}
     if(!n.pt||(n.pt[0]===n.f&&Math.hypot(n.pt[1]-n.x,n.pt[2]-n.z)<.6)||(n.ptT-=dt)<0){const f=Math.random()<.55?PL.f:ri(3);const[x,y]=randomCell(f,(x,y)=>f!==PL.f||Math.hypot(x*CS-PL.x,y*CS-PL.z)>10);const c=cellC(x,y);n.pt=[f,c[0],c[1]];n.ptT=40}
     goToward(n,n.pt[0],n.pt[1],n.pt[2],1.7,dt);return}
-  if(n.mode==='hunt'){n.pose={ph:n.ph,amp:1,run:1.15,lean:.18,tilt:Math.sin(RT*3)*.4,grin:1,tiny:1,wide:1};n.warpT-=dt;
+  if(n.mode==='hunt'){n.pose={ph:n.ph,amp:1.15,run:0,lean:.07,tilt:Math.sin(RT*3)*.4,grin:1,tiny:1,wide:1};n.warpT-=dt;
     if(n.warpT<=0||(n.f!==PL.f&&n.warpT<10)){warpNear(n)}
     if(n.grace<=0)goToward(n,PL.f,PL.x,PL.z,4.0,dt);catchCheck(n);return}
   // chase
-  n.pose={ph:n.ph,amp:1,run:1,lean:.14,reachOne:n.id==='shimada',knead:n.id==='akitaka',grin:1};
+  n.pose={ph:n.ph,amp:1.1,run:0,lean:.06,reachOne:n.id==='shimada',knead:n.id==='akitaka',grin:1};
   if(n.grace>0)return;
   if(PL.hide&&n.knew&&!n.sawHide)n.sawHide=1;
   if(PL.hide&&n.sawHide){goToward(n,PL.f,PL.hide.x,PL.hide.z,SPD[n.id],dt);if(Math.hypot(PL.hide.x-n.x,PL.hide.z-n.z)<1&&n.f===PL.f)caught(n);return}
@@ -611,7 +611,7 @@ function updPlayer(dt){
   PL.f=clamp(Math.round(PL.y/FH),0,2);PL.mv=m;
 
 }
-function npcStep(n,d,dt){if(d<1e-4||d>3)return;const run=d/dt>2.4;n.sacc=(n.sacc||0)+d;const L=run?1.05:.75;if(n.sacc<L)return;n.sacc=0;
+function npcStep(n,d,dt){if(d<1e-4||d>3)return;const run=false;n.sacc=(n.sacc||0)+d;const L=run?1.05:1.2;if(n.sacc<L)return;n.sacc=0;
   const dx=n.x-PL.x,dz=n.z-PL.z,dy=Math.abs(n.base-PL.y),dist=Math.hypot(dx,dz)+dy*2.2;if(dist>34)return;
   const pan=dist>.1?clamp((dx*-Math.cos(PL.yaw)+dz*Math.sin(PL.yaw))/Math.max(.5,Math.hypot(dx,dz)),-1,1):0;
   AUD.fstep(Math.min(1,1.6/(1+dist*dist*.018))*(dy>1.8?.5:1),pan,run,n.naked,dy>1.8)}
