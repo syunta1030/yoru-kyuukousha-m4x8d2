@@ -38,7 +38,7 @@ button:active{background:#5a0a0a}
  <div><button id="start">はじめから</button><button id="cont" class="hide">つづきから</button><button id="mute">音：ON</button></div>
  <div class="note">移動：左スティック（WASD）／視点：右スティック・画面ドラッグ（マウス）／走る：Shift・走るボタン／調べる：E・クリック・調べるボタン</div>
  <div class="note" id="noGL"></div>
- <div class="note" style="opacity:.6">v6.7 (12/23 23:05)　※この物語はフィクションです</div>
+ <div class="note" style="opacity:.6">v6.8 (12/23 23:14)　※この物語はフィクションです</div>
 </div>
 <div id="modal" class="ov hide"><div id="mbox"></div></div>
 <div id="rotate"><div>📱↻<br>横向きにしてください</div></div>
@@ -291,7 +291,7 @@ function buildStairs(){const B={},P=m=>B[m]||(B[m]=[]);
 const SKINH='#dcae8c';
 const CHARS={
  hayate:{name:'颯',hair:'#21160f',hairStyle:'short',shirt:'#1c1c20',sleeve:2,pants:'#2a3858',shoes:'#e4e4e0',skin:'#e0b292',slim:.88,longFace:1,grin:1,thinBrow:1},
- shimada:{name:'島田えいじ',hair:'#16120f',hairStyle:'buzz',shirt:'#5a5a62',sleeve:1,pants:'#3a3a3a',shoes:'#2a2a2a',skin:'#d6a682',slim:1.04,glasses:1,beard:1},
+ shimada:{name:'島田えいじ',hair:'#16120f',hairStyle:'buzz',shirt:'#5a5a62',sleeve:1,pants:'#3a3a3a',shoes:'#2a2a2a',skin:'#d6a682',slim:1.04,glasses:1,beard:1,thinBrow:1},
  akitaka:{name:'あきたか',hair:'#33221a',hairStyle:'normal',shirt:'#e6e6e2',sleeve:1,pants:'#68686e',shoes:'#383838',skin:'#e4b694',slim:1,poop:1}
 };
 const BLACKC=[.03,.03,.03],WHITEC=[.92,.92,.9],POOP=hex('#4e2e14');
@@ -353,7 +353,7 @@ function headMesh(C){const sk=hex(C.skin),LF=C.longFace?1:0;
     if(z>0){q=mixc(q,[q[0]*.95,q[1]*.72,q[2]*.68],g3(x,.07)*g3(y+.2+LF*.03,.06)*.5);q=mixc(q,[q[0]*.78,q[1]*.66,q[2]*.66],g3(Math.abs(x)-.34,.1)*g3(y-.03,.035)*.55);
       q=mixc(q,[q[0]*.82,q[1]*.7,q[2]*.66],g3(Math.abs(x)-.2,.03)*sstep(-.15,-.3,y)*sstep(-.52,-.38,y)*.6)}
     q=mixc(q,q.map(c=>c*.78),sstep(-.6,-.95,y)*.6);q=q.map(c=>c*(.97+.05*Math.sin(u*97+v*61)*Math.sin(u*53-v*29)));
-    if(C.beard)q=mixc(q,[.33,.3,.28],sstep(-.25,-.55,y)*(z>-.2?1:0)*.45);return q};
+return q};
   return gridMesh(40,30,at,col,()=>[0,0,0])}
 function hairMesh(C){const st=C.hairStyle,LF=C.longFace?1:0,base=hex(C.hair);
   const hsh=k=>{const x=Math.sin(k*127.1+311.7)*43758.5453;return x-Math.floor(x)};
@@ -391,20 +391,20 @@ function drawHuman(c,x,y,z,yaw,pose,naked,glow=0){
   let handR=null;
   for(const s of[-1,1]){const ap=ph+(s>0?0:Math.PI);let sw=-Math.sin(ap)*(.45+run*.75)*A,spread=s*(.07+run*.07),elb=.22+run*(1.2+.25*Math.sin(ap))*A;if(pose.reachOne&&s>0){sw=-1.3+Math.sin(RT*8)*.15;spread=.08;elb=.2}
     if(pose.flail){sw=Math.sin(RT*13+s)*1.3;spread=s*(.4+Math.sin(RT*9+s)*.3);elb=.4+Math.sin(RT*11)*.4}
-    if(pose.show&&s>0){sw=-1.25;spread=.08;elb=.3}if(pose.knead){sw=-.8+Math.sin(RT*7+s)*.04;spread=s*.05;elb=1.1+Math.sin(RT*7)*.05}
+    if(pose.show&&s>0){sw=-1.25;spread=.08;elb=.3}if((pose.knead&&s>0)){sw=-.75+Math.sin(RT*7)*.04;spread=-.02;elb=1.3+Math.sin(RT*7)*.05}
     if(pose.reach){sw=-1.35;spread=s*.1;elb=.15}
-    const Mu=M4.chain(root,M4.T(s*.19*sl,1.44,-.005),M4.RZ(spread),M4.RX(sw),M4.RY(pose.knead?-s*.95:0));drawMesh(MM.limbs.ua,Mu,.15,.4);prim('sph',M4.chain(M4.T(s*.175*sl,1.43,-.005),M4.S(.07*sl,.065,.062)),(!naked&&C.sleeve)?hex(C.shirt):sk,.15,.4);
+    const Mu=M4.chain(root,M4.T(s*.19*sl,1.44,-.005),M4.RZ(spread),M4.RX(sw),M4.RY((pose.knead&&s>0)?-.55:0));drawMesh(MM.limbs.ua,Mu,.15,.4);prim('sph',M4.chain(M4.T(s*.175*sl,1.43,-.005),M4.S(.07*sl,.065,.062)),(!naked&&C.sleeve)?hex(C.shirt):sk,.15,.4);
     const Mf=M4.chain(Mu,M4.T(0,-.29,0),M4.RX(-elb));drawMesh(MM.limbs.fa,Mf,.15,.4);
     const Hd=M4.chain(Mf,M4.T(0,-.265,0));
     drawShape('sph',M4.mul(Hd,M4.chain(M4.T(0,-.045,.004),M4.S(.024,.048,.04))),sk,.2,.45,glow);
-    for(let f=0;f<4;f++){const fz=-.022+f*.015,L=[.072,.082,.078,.062][f];const q=pose.knead?.5+.5*Math.sin(RT*7.5-f*.55+(s>0?0:1.3)):0;
-      const c1=pose.knead?.25+1.15*q:.25,c2=pose.knead?.2+1.3*q:.12;
+    for(let f=0;f<4;f++){const fz=-.022+f*.015,L=[.072,.082,.078,.062][f];const q=(pose.knead&&s>0)?.5+.5*Math.sin(RT*7.5-f*.55+(s>0?0:1.3)):0;
+      const c1=(pose.knead&&s>0)?.25+1.15*q:.25,c2=(pose.knead&&s>0)?.2+1.3*q:.12;
       const Fm=M4.chain(Hd,M4.T(s*-.002,-.09,fz+.006),M4.RX(c1));drawShape('cyl',M4.mul(Fm,M4.chain(M4.T(0,-L*.28,0),M4.S(.0078,L*.28,.0078))),sk,.2,.45,glow);
       const F2=M4.chain(Fm,M4.T(0,-L*.56,0),M4.RX(c2));drawShape('sph',M4.mul(F2,M4.S(.0078,.0078,.0078)),sk,.2,.45,glow);drawShape('cyl',M4.mul(F2,M4.chain(M4.T(0,-L*.22,0),M4.S(.0072,L*.22,.0072))),sk,.2,.45,glow);drawShape('sph',M4.mul(F2,M4.chain(M4.T(0,-L*.44,0),M4.S(.0072,.0072,.0072))),sk,.2,.45,glow);
       drawShape('sph',M4.mul(F2,M4.chain(M4.T(0,-L*.4,-.004),M4.S(.0055,.008,.002))),[.92,.8,.74].map((v,k)=>v*sk[k]*1.15),.6,.3,glow)}
-    const tq=pose.knead?.5+.5*Math.sin(RT*7.5+.8+(s>0?0:1.3)):0;const Tm=M4.chain(Hd,M4.T(0,-.035,.038),M4.RX(-.5-tq*.6),M4.RZ(s*(.25-tq*.5)));drawShape('cyl',M4.mul(Tm,M4.chain(M4.T(0,-.03,0),M4.S(.0095,.03,.0095))),sk,.2,.45,glow);drawShape('sph',M4.mul(Tm,M4.chain(M4.T(0,-.062,0),M4.S(.0085,.0085,.0085))),sk,.2,.45,glow);
+    const tq=(pose.knead&&s>0)?.5+.5*Math.sin(RT*7.5+.8+(s>0?0:1.3)):0;const Tm=M4.chain(Hd,M4.T(0,-.035,.038),M4.RX(-.5-tq*.6),M4.RZ(s*(.25-tq*.5)));drawShape('cyl',M4.mul(Tm,M4.chain(M4.T(0,-.03,0),M4.S(.0095,.03,.0095))),sk,.2,.45,glow);drawShape('sph',M4.mul(Tm,M4.chain(M4.T(0,-.062,0),M4.S(.0085,.0085,.0085))),sk,.2,.45,glow);
     if(s>0)handR=Hd}
-  if(C.poop&&handR&&!pose.noPoop){const kn=!!pose.knead,q=kn?.5+.5*Math.sin(RT*7.5-.8):0;const Pm=M4.chain(handR,M4.T(kn?.06:0,-.085,.045),M4.RZ(kn?Math.PI/2+Math.sin(RT*3)*.2:0),M4.RX(kn?.2:1.3));
+  if(C.poop&&handR&&!pose.noPoop){const kn=!!pose.knead,q=kn?.5+.5*Math.sin(RT*7.5-.8):0;const Pm=M4.chain(handR,M4.T(0,-.085,kn?.03:.045),M4.RZ(kn?Math.PI/2+Math.sin(RT*3)*.2:0),M4.RX(kn?.2:1.3));
     for(let i=0;i<7;i++){const u=(i-3)/3,r=.019*(1-.45*u*u)*(kn?1+.25*Math.sin(RT*7.5-i*.9)*q:1),bend=kn?Math.sin(RT*5+i*.8)*.012*q:.006*u*u;
       drawShape('sph',M4.mul(Pm,M4.chain(M4.T(0,u*.055,bend+(kn?0:-.004*u)),M4.S(r*(kn?1+.3*q:1),.0105*(kn?1-.25*q:1),r*(kn?1-.3*q:1)))),POOP.map(v=>v*(i%2?.8:1)),.75,.2,glow)}}
   const Hc=M4.chain(root,M4.T(0,1.67+(C.longFace?.012:0),.01),M4.RZ(pose.tilt||0),M4.RX(pose.nod||0));
@@ -420,7 +420,10 @@ function drawHuman(c,x,y,z,yaw,pose,naked,glow=0){
   if(pose.open)HD('sph',M4.chain(M4.T(0,my+.002,.095),M4.S(.019,.017,.0035)),[.18,.04,.04],.2,.2);
   for(const s of[-1,1]){HD('sph',M4.chain(M4.T(s*.008,-.034-LF*.003,.118),M4.S(C.thinBrow?.0033:.0045,C.thinBrow?.0015:.002,.003)),[.24,.13,.11],.1,.3);
     HD('box',M4.chain(M4.T(s*.034,ey+(pose.wide?.013:.009),.0915),M4.RZ(s*-.12),M4.S(.016,.0013,.003)),[.1,.06,.05],.1,.3)}
-  if(C.glasses){for(const s of[-1,1]){HD('tor',M4.chain(M4.T(s*.035,ey,.1),M4.RX(Math.PI/2),M4.S(.023,.02,.018)),BLACKC,.9,.2);HD('box',M4.chain(M4.T(s*.072,ey+.002,.05),M4.S(.0025,.0025,.05)),BLACKC,.8)}HD('box',M4.chain(M4.T(0,ey+.004,.104),M4.S(.011,.0025,.0025)),BLACKC,.8)}
+  if(C.glasses){const GF=[.07,.06,.055];for(const s of[-1,1]){const gx=s*.035,gy=ey+.001,gz=.101;
+    HD('box',M4.chain(M4.T(gx,gy+.0135,gz),M4.S(.025,.0032,.0026)),GF,.7,.2);HD('box',M4.chain(M4.T(gx,gy-.0125,gz-.001),M4.S(.022,.0015,.002)),GF,.7,.2);
+    HD('box',M4.chain(M4.T(gx+s*.0235,gy+.001,gz-.0005),M4.S(.0022,.0135,.0022)),GF,.7,.2);HD('box',M4.chain(M4.T(gx-s*.0225,gy+.002,gz),M4.S(.0018,.012,.002)),GF,.7,.2);
+    HD('box',M4.chain(M4.T(s*.072,gy+.009,.05),M4.S(.0022,.0025,.05)),GF,.8)}HD('box',M4.chain(M4.T(0,ey+.008,.103),M4.S(.009,.0022,.0022)),GF,.8)}
   if(C.beard){HD('sph',M4.chain(M4.T(0,-.036,.096),M4.S(.03,.008,.012)),[.1,.08,.07],.05,.4);HD('sph',M4.chain(M4.T(0,-.103,.078),M4.S(.022,.026,.02)),[.1,.08,.07],.05,.4)}
 }
 function pelvisWorld(c){return[c.x+Math.sin(c.yaw)*.13,c.base+.9,c.z+Math.cos(c.yaw)*.13]}
