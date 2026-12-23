@@ -38,7 +38,7 @@ button:active{background:#5a0a0a}
  <div><button id="start">はじめから</button><button id="cont" class="hide">つづきから</button><button id="mute">音：ON</button></div>
  <div class="note">移動：左スティック（WASD）／視点：右スティック・画面ドラッグ（マウス）／走る：Shift・走るボタン／調べる：E・クリック・調べるボタン</div>
  <div class="note" id="noGL"></div>
- <div class="note" style="opacity:.6">v6.1 (12/23 22:35)　※この物語はフィクションです</div>
+ <div class="note" style="opacity:.6">v6.2 (12/23 22:46)　※この物語はフィクションです</div>
 </div>
 <div id="modal" class="ov hide"><div id="mbox"></div></div>
 <div id="rotate"><div>📱↻<br>横向きにしてください</div></div>
@@ -290,7 +290,7 @@ function buildStairs(){const B={},P=m=>B[m]||(B[m]=[]);
 /* ================= characters: lofted, sculpted meshes ================= */
 const SKINH='#dcae8c';
 const CHARS={
- hayate:{name:'颯',hair:'#21160f',hairStyle:'messy',shirt:'#1c1c20',sleeve:2,pants:'#2a3858',shoes:'#e4e4e0',skin:'#e0b292',slim:.88,longFace:1,grin:1},
+ hayate:{name:'颯',hair:'#21160f',hairStyle:'short',shirt:'#1c1c20',sleeve:2,pants:'#2a3858',shoes:'#e4e4e0',skin:'#e0b292',slim:.88,longFace:1,grin:1},
  shimada:{name:'島田えいじ',hair:'#16120f',hairStyle:'buzz',shirt:'#5a5a62',sleeve:1,pants:'#3a3a3a',shoes:'#2a2a2a',skin:'#d6a682',slim:1.04,glasses:1,beard:1},
  akitaka:{name:'あきたか',hair:'#33221a',hairStyle:'normal',shirt:'#e6e6e2',sleeve:1,pants:'#68686e',shoes:'#383838',skin:'#e4b694',slim:1,poop:1}
 };
@@ -350,14 +350,22 @@ function headMesh(C){const sk=hex(C.skin),LF=C.longFace?1:0;
   const col=(u,v)=>{const p=at(u,v),th=u*Math.PI*2,ph=v*Math.PI,x=Math.sin(ph)*Math.sin(th),y=Math.cos(ph),z=Math.sin(ph)*Math.cos(th);let q=sk;
     q=mixc(q,[q[0]*.86,q[1]*.6,q[2]*.58],z>0?(g3(x,.22)*(g3(y+.44+LF*.06,.035)+g3(y+.53+LF*.07,.04))):0);
     q=mixc(q,[q[0],q[1]*.86,q[2]*.82],z>0?g3(Math.abs(x)-.5,.2)*g3(y+.15,.15)*.5:0);q=mixc(q,[q[0]*.8,q[1]*.72,q[2]*.7],z>0?g3(Math.abs(x)-.36,.12)*g3(y-.1,.1)*.7:0);
+    if(z>0){q=mixc(q,[q[0]*.95,q[1]*.72,q[2]*.68],g3(x,.07)*g3(y+.2+LF*.03,.06)*.5);q=mixc(q,[q[0]*.78,q[1]*.66,q[2]*.66],g3(Math.abs(x)-.34,.1)*g3(y-.03,.035)*.55);
+      q=mixc(q,[q[0]*.82,q[1]*.7,q[2]*.66],g3(Math.abs(x)-.2,.03)*sstep(-.15,-.3,y)*sstep(-.52,-.38,y)*.6)}
+    q=mixc(q,q.map(c=>c*.78),sstep(-.6,-.95,y)*.6);q=q.map(c=>c*(.97+.05*Math.sin(u*97+v*61)*Math.sin(u*53-v*29)));
     if(C.beard)q=mixc(q,[.33,.3,.28],sstep(-.25,-.55,y)*(z>-.2?1:0)*.45);return q};
   return gridMesh(40,30,at,col,()=>[0,0,0])}
-function hairMesh(C){const st=C.hairStyle,LF=C.longFace?1:0;
-  return gridMesh(40,20,(u,v)=>{const th=u*Math.PI*2,fr=Math.pow(Math.max(0,Math.cos(th)),1.5),sd=Math.pow(Math.abs(Math.sin(th)),2),ph=v*Math.PI*((st==='buzz'?.6:.64)*(1-fr)+(st==='buzz'?.25:st==='messy'?.33:.3)*fr-sd*(st==='buzz'?.08:.04));let x=Math.sin(ph)*Math.sin(th),y=Math.cos(ph),z=Math.sin(ph)*Math.cos(th);
-    const front=Math.max(0,Math.cos(th));let lim=st==='buzz'?.42:.5;const off=st==='buzz'?.004:st==='messy'?.016:.012;
-    const n=st==='messy'?.012*Math.max(0,Math.sin(th*9)*Math.sin(ph*7)+.3):st==='normal'?.004*Math.sin(th*14):0;
+function hairMesh(C){const st=C.hairStyle,LF=C.longFace?1:0,base=hex(C.hair);
+  const hsh=k=>{const x=Math.sin(k*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+  return gridMesh(64,24,(u,v)=>{const th=u*Math.PI*2,fr=Math.pow(Math.max(0,Math.cos(th)),1.5),sd=Math.pow(Math.abs(Math.sin(th)),2);
+    let lim;if(st==='short'){lim=.62*(1-fr)+.37*fr-sd*.05;lim*=1-.025*fr*Math.abs(Math.sin(th*23))}else lim=(st==='buzz'?.6:.64)*(1-fr)+(st==='buzz'?.25:st==='messy'?.33:.3)*fr-sd*(st==='buzz'?.08:.04);
+    const ph=v*Math.PI*lim;let x=Math.sin(ph)*Math.sin(th),y=Math.cos(ph),z=Math.sin(ph)*Math.cos(th);
+    const front=Math.max(0,Math.cos(th));const off=st==='buzz'?.004:st==='messy'?.016:st==='short'?.013:.012;
+    const n=st==='messy'?.012*Math.max(0,Math.sin(th*9)*Math.sin(ph*7)+.3):st==='normal'?.004*Math.sin(th*14):st==='short'?.0015*Math.sin(th*40):0;
     let X=x*(.09+off+n),Y=y*(.12+LF*.016+off+n)+.006,Z=z*(.106+off+n)-.004;
-    if(st!=='buzz'&&front>.5&&v>.75){Y-=.01*front;Z+=.008*front}return[X,Y,Z]},(u,v)=>{const c=hex(C.hair);return c.map(q=>q*(.85+.3*Math.random()))},()=>[0,0,0])}
+    if(st==='short'){const b=sstep(.55,1,v);Z+=.012*front*b+.004*front;X*=1+.06*b*(1-front)*sd;Y+=.004*b}
+    else if(st!=='buzz'&&front>.5&&v>.75){Y-=.01*front;Z+=.008*front}return[X,Y,Z]},
+    (u,v)=>{const k=Math.floor(u*64),r=hsh(k),r2=hsh(k*7+3);let m=.72+.4*r;if(st==='short')m*=1+.35*g3(v-.38,.12)*(.6+.4*r2);else m=.85+.3*Math.random();m*=1-.25*sstep(.8,1,v);return base.map(q=>q*m)},()=>[0,0,0])}
 const CM={};
 function charMeshes(id,naked){const k=id+naked;if(CM[k])return CM[k];const C=CHARS[id];
   return CM[k]={torso:torsoMesh(C,naked),limbs:limbMeshes(C,naked),head:CM[id+'h']||(CM[id+'h']=headMesh(C)),hair:CM[id+'hr']||(CM[id+'hr']=hairMesh(C))}}
@@ -402,7 +410,7 @@ function drawHuman(c,x,y,z,yaw,pose,naked,glow=0){
     const eo=pose.wide?1.35:1;HD('sph',M4.chain(M4.T(s*.034,ey,.083),M4.S(.016*eo,.0115*eo,.009)),WHITEC,.7,.2);
     HD('sph',M4.chain(M4.T(s*.034,ey,.09),M4.S(pose.tiny?.0035:.0075,pose.tiny?.0035:.0075,.004)),[.12,.07,.04],.9,.1);HD('sph',M4.chain(M4.T(s*.034,ey,.0925),M4.S(.0035,.0035,.002)),BLACKC,1,0);
     if(!pose.wide)HD('sph',M4.chain(M4.T(s*.034,ey+.006,.086),M4.RX(-.2),M4.S(.018,.008,.009)),sk,.2,.4);
-    HD('box',M4.chain(M4.T(s*.036,.038,.093),M4.RZ(s*(pose.angry?.3:-.1)),M4.RY(s*.25),M4.S(.022,.0035,.004)),hr,.05,.5)}
+    HD('box',M4.chain(M4.T(s*.036,.038,.093),M4.RZ(s*(pose.angry?.3:-.1)),M4.RY(s*.25),M4.S(.024,.0055,.005)),hr,.05,.5)}
   if(C.grin&&(pose.grin||naked)){HD('sph',M4.chain(M4.T(0,-.062-LF*.008,.088),M4.S(.036,.017,.012)),[.2,.03,.03],.3,.2);HD('box',M4.chain(M4.T(0,-.054-LF*.008,.096),M4.S(.031,.006,.003)),WHITEC,.6,.2);HD('box',M4.chain(M4.T(0,-.071-LF*.008,.095),M4.S(.026,.004,.003)),WHITEC,.6,.2)}
   if(pose.open)HD('sph',M4.chain(M4.T(0,-.06,.09),M4.S(.022,.02,.012)),[.12,.02,.02],.3,.2);
   if(C.glasses){for(const s of[-1,1]){HD('tor',M4.chain(M4.T(s*.035,ey,.1),M4.RX(Math.PI/2),M4.S(.023,.02,.018)),BLACKC,.9,.2);HD('box',M4.chain(M4.T(s*.072,ey+.002,.05),M4.S(.0025,.0025,.05)),BLACKC,.8)}HD('box',M4.chain(M4.T(0,ey+.004,.104),M4.S(.011,.0025,.0025)),BLACKC,.8)}
@@ -432,7 +440,14 @@ const AUD={
  env(o,g,t,a,len,vol){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(MST);o.start(t);o.stop(t+len+.05)},
  tone(f,len,type='sine',vol=.1,f2,dl=0){if(!AC)return;const t=AC.currentTime+dl,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+len);this.env(o,g,t,.01,len,vol)},
  noise(len,vol,freq,type='bandpass',dl=0){if(!AC)return;const t=AC.currentTime+dl,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type=type;f.frequency.value=freq;s.connect(f);f.connect(g);g.connect(MST);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.start(t,Math.random()*1.5);s.stop(t+len+.05)},
- step(run){this.noise(.07,run?.12:.07,run?700:500,'bandpass')},
+ step(run){if(!AC)return;const t=AC.currentTime,v=run?1:.65;this.thump(t,v*.5,0,false);this.click(t+.012,v*.09,0,run?1500:1100,.05);this.click(t+.05,v*.04,0,2600,.08)},
+ thump(t,vol,pan,dull){const o=AC.createOscillator(),g=AC.createGain(),p=AC.createStereoPanner?AC.createStereoPanner():null;o.type='sine';o.frequency.setValueAtTime(dull?95:120,t);o.frequency.exponentialRampToValueAtTime(42,t+.09);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.13);o.connect(g);if(p){p.pan.value=pan;g.connect(p);p.connect(MST)}else g.connect(MST);o.start(t);o.stop(t+.16)},
+ click(t,vol,pan,freq,len,lp){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),p=AC.createStereoPanner?AC.createStereoPanner():null;s.buffer=NB;f.type=lp?'lowpass':'bandpass';f.frequency.value=freq;f.Q.value=lp?.7:1.4;s.connect(f);f.connect(g);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+len);if(p){p.pan.value=pan;g.connect(p);p.connect(MST)}else g.connect(MST);s.start(t,Math.random()*1.5);s.stop(t+len+.05)},
+ fstep(vol,pan,run,bare,muffled){if(!AC||vol<.01)return;const t=AC.currentTime,v=vol*(run?1.25:.85);
+  this.thump(t,v*.75,pan,bare);if(bare){this.click(t+.006,v*.22,pan,muffled?500:1100,.06,true);this.click(t+.03,v*.08,pan,muffled?400:700,.05,true)}
+  else{this.click(t+.008,v*.2,pan,muffled?600:1800,.05);this.click(t+.045,v*.07,pan,muffled?500:3000,.06)}},
  stairs(){for(let i=0;i<4;i++)this.noise(.07,.1,500,'bandpass',i*.12)},
  blip(){this.tone(300+Math.random()*60,.04,'square',.015)},
  door(){this.noise(.25,.15,300,'lowpass');this.tone(140,.2,'square',.03,90)},
@@ -442,7 +457,23 @@ const AUD={
  squish(){for(let i=0;i<5;i++)this.noise(.12,.12,250+Math.random()*200,'lowpass',i*.18)},
  open(){this.noise(1.5,.2,600,'lowpass');[523,659,784].forEach((f,i)=>this.tone(f,1.5,'sine',.07,0,.5+i*.2))},
  sting(k=1){if(!AC)return;this.noise(1.2*k,.25*k,2000,'highpass');for(const f of[311,329,466])this.tone(f,1.4*k,'sawtooth',.05*k);this.tone(60,1.2,'sine',.3*k,35)},
- scream(){if(!AC)return;const t=AC.currentTime;for(const f of[420,640,910]){const o=AC.createOscillator(),g=AC.createGain(),bp=AC.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*1.6,t+.9);bp.type='bandpass';bp.frequency.value=1200;bp.Q.value=.8;o.connect(bp);bp.connect(g);g.connect(MST);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+1.4);o.start(t);o.stop(t+1.5)}this.noise(1.4,.5,2500,'bandpass')},
+ scream(){if(!AC)return;const t=AC.currentTime,L=2.4;
+  // distortion for a torn, inhuman voice
+  const ws=AC.createWaveShaper(),cv=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/512-1;cv[i]=Math.tanh(x*6)}ws.curve=cv;
+  const out=AC.createGain();out.gain.setValueAtTime(.0001,t);out.gain.exponentialRampToValueAtTime(.55,t+.03);out.gain.setValueAtTime(.5,t+L-.6);out.gain.exponentialRampToValueAtTime(.0001,t+L);ws.connect(out);out.connect(MST);
+  // formant filters (shift from "aa" to a strangled "ii")
+  const fm=[[800,300,1],[1150,2300,.7],[2600,3000,.45]].map(([a,b,v])=>{const f=AC.createBiquadFilter();f.type='bandpass';f.Q.value=7;f.frequency.setValueAtTime(a,t);f.frequency.linearRampToValueAtTime(a*.9,t+.7);f.frequency.exponentialRampToValueAtTime(b,t+L);const g=AC.createGain();g.gain.value=v*2.2;f.connect(g);g.connect(ws);return f});
+  const src=AC.createGain();src.gain.value=1;fm.forEach(f=>src.connect(f));
+  // vocal folds: a high shriek and a demonic voice an octave and a tritone below, wobbling
+  for(const[base,peak,v,det]of[[380,980,.5,0],[392,1010,.35,9],[190,470,.35,-6],[134,340,.3,4]]){const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.detune.value=det;
+    o.frequency.setValueAtTime(base,t);o.frequency.exponentialRampToValueAtTime(peak,t+.35);o.frequency.setValueAtTime(peak,t+1.1);o.frequency.exponentialRampToValueAtTime(peak*.55,t+L);
+    const vb=AC.createOscillator(),vg=AC.createGain();vb.frequency.value=7+Math.random()*5;vg.gain.value=peak*.045;vb.connect(vg);vg.connect(o.frequency);
+    g.gain.value=v;o.connect(g);g.connect(src);o.start(t);o.stop(t+L+.1);vb.start(t);vb.stop(t+L+.1)}
+  // ring-modulated rasp
+  const rm=AC.createGain();rm.gain.value=0;const car=AC.createOscillator();car.frequency.value=63;const cg=AC.createGain();cg.gain.value=1;car.connect(cg);cg.connect(rm.gain);const ns=AC.createBufferSource();ns.buffer=NB;const nf=AC.createBiquadFilter();nf.type='bandpass';nf.frequency.value=1800;nf.Q.value=.9;ns.connect(nf);nf.connect(rm);const rg=AC.createGain();rg.gain.value=.5;rm.connect(rg);rg.connect(ws);ns.start(t);ns.stop(t+L);car.start(t);car.stop(t+L);
+  // impact: sub-bass hit and a crash of noise
+  this.tone(58,1.6,'sine',.6,22);this.tone(41,2.2,'sine',.4,20);this.noise(.5,.45,900,'lowpass');this.noise(1.8,.18,5200,'highpass',.05);
+  for(const f of[466,494,523])this.tone(f,1.6,'sawtooth',.03,f*.5,.1)},
  wail(k=1){if(!AC)return;const t=AC.currentTime,len=2.6;const o=AC.createOscillator(),o2=AC.createOscillator(),v=AC.createOscillator(),vg=AC.createGain();o.type='sawtooth';o2.type='sawtooth';o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(150,t+1.2);o.frequency.exponentialRampToValueAtTime(620,t+len);
   o2.frequency.setValueAtTime(131.5,t);o2.frequency.exponentialRampToValueAtTime(152,t+1.2);o2.frequency.exponentialRampToValueAtTime(628,t+len);v.frequency.value=6;vg.gain.value=9;v.connect(vg);vg.connect(o.frequency);vg.connect(o2.frequency);v.start(t);v.stop(t+len);
   const m=AC.createGain();m.gain.value=1;o.connect(m);o2.connect(m);const out=AC.createGain();out.gain.setValueAtTime(.0001,t);out.gain.exponentialRampToValueAtTime(.35*k,t+.3);out.gain.setValueAtTime(.35*k,t+len-.2);out.gain.exponentialRampToValueAtTime(.0001,t+len);
@@ -518,10 +549,20 @@ function stepTo(n,tx,tz,spd,dt){const dx=tx-n.x,dz=tz-n.z,d=Math.hypot(dx,dz);if
 function randomCell(f,filter){for(let i=0;i<400;i++){const x=1+ri(MW-2),y=1+ri(MH-2),c=FLOORS[f].g[y][x];if((c==='.'||c===',')&&(!filter||filter(x,y)))return[x,y]}return[10,7]}
 /* ---- chasers ---- */
 const SPD={hayate:3.75,shimada:3.5,akitaka:3.6};
-function startChase(n){n.mode='chase';n.lost=0;n.last={f:PL.f,x:PL.x,z:PL.z};n.seenT=0;n.grace=.9;AUD.chase(true)}
+function startChase(n){n.approach=0;n.mode='chase';n.lost=0;n.last={f:PL.f,x:PL.x,z:PL.z};n.seenT=0;n.grace=.9;AUD.chase(true)}
+function roomOf(id){const f=id==='hayate'?1:2,k=id==='shimada'?'seminar':'av';return id==='hayate'?null:{f,R:FLOORS[f].rooms.find(r=>r.kind===k)}}
+function inRoom(rm){if(PL.f!==rm.f)return false;const F=FLOORS[rm.f],cx=Math.floor(PL.x/CS),cz=Math.floor(PL.z/CS);return F.rid[cz]&&F.rid[cz][cx]===rm.R.i&&F.g[cz][cx]!=='D'}
+function canMeet(id){if(MODE!=='play'||activeChaser())return false;if(id==='hayate')return!S.flags.hayate;if(id==='shimada')return S.flags.hayate&&!S.flags.shimada;return S.flags.shimada&&!S.flags.akitaka}
+function spot(n,r){if(PL.hide||Math.abs(n.base-PL.y)>1.8)return false;const d=Math.hypot(PL.x-n.x,PL.z-n.z);if(d<2.2)return true;if(d>r)return false;return los(n.f,n.x,n.z,PL.x,PL.z)}
 function updNPC(n,dt){if(n.mode==='off'||n.mode==='gone'||n.mode==='idle')return;n.moving=0;n.grace=(n.grace||0)-dt;
+  if(n.mode==='wander'||n.mode==='room'){const rm=roomOf(n.id);n.pose=Object.assign({ph:n.ph,amp:.45},n.id==='akitaka'?{noPoop:1}:{});
+    if(canMeet(n.id)&&spot(n,n.mode==='room'?16:10)&&(n.mode==='room'?inRoom(rm):sees(n)||Math.hypot(PL.x-n.x,PL.z-n.z)<2.2)){({hayate:evHayate,shimada:evShimada,akitaka:evAkitaka})[n.id]();return}
+    if(n.wait>0){n.wait-=dt;return}
+    if(!n.pt||Math.hypot(n.pt[1]-n.x,n.pt[2]-n.z)<.5||(n.ptT-=dt)<0){if(n.pt&&Math.random()<.5){n.wait=rnd(1.5,4);n.pt=null;return}
+      const f=rm?rm.f:1;const[x,y]=randomCell(f,rm?(x,y)=>FLOORS[f].rid[y][x]===rm.R.i&&FLOORS[f].g[y][x]===',':(x,y)=>Math.hypot(x*CS-PL.x,y*CS-PL.z)>8);const c=cellC(x,y);n.pt=[f,c[0],c[1]];n.ptT=25}
+    goToward(n,n.pt[0],n.pt[1],n.pt[2],n.mode==='room'?.9:1.25,dt);return}
   const see=sees(n);if(see){n.last={f:PL.f,x:PL.x,z:PL.z};n.seenT=0}else n.seenT+=dt;
-  if(n.mode==='patrol'){n.pose={ph:n.ph,amp:.6};if(see&&Math.hypot(PL.x-n.x,PL.z-n.z)<16){startChase(n);note(`${CHARS[n.id].name}に見つかった！`,'#ff6050');AUD.sting();return}
+  if(n.mode==='patrol'){n.pose={ph:n.ph,amp:.6};if(see&&Math.hypot(PL.x-n.x,PL.z-n.z)<12){startChase(n);note(`${CHARS[n.id].name}に見つかった！`,'#ff6050');AUD.sting();return}
     if(!n.pt||(n.pt[0]===n.f&&Math.hypot(n.pt[1]-n.x,n.pt[2]-n.z)<.6)||(n.ptT-=dt)<0){const f=Math.random()<.55?PL.f:ri(3);const[x,y]=randomCell(f,(x,y)=>f!==PL.f||Math.hypot(x*CS-PL.x,y*CS-PL.z)>10);const c=cellC(x,y);n.pt=[f,c[0],c[1]];n.ptT=40}
     goToward(n,n.pt[0],n.pt[1],n.pt[2],1.7,dt);return}
   if(n.mode==='hunt'){n.pose={ph:n.ph,amp:1,run:1,lean:.25,flail:1,tilt:Math.sin(RT*3)*.4,grin:1,tiny:1,wide:1};n.warpT-=dt;
@@ -541,7 +582,7 @@ function warpNear(n){const f=PL.f;let best=null;for(let i=0;i<200;i++){const[x,y
   if(!best)return;n.f=f;n.base=f*FH;n.x=best[0];n.z=best[1];n.dist=null;n.warpT=rnd(13,19);n.grace=.3;AUD.wail(.5);note('…どこかで、うめき声がした。','#c08080',3)}
 function lostChaser(n){AUD.chase(false);n.lost=0;n.sawHide=0;
   if(n.id==='hayate'){n.mode='patrol';n.pt=null;const f=(PL.f+1+ri(2))%3;const[x,y]=randomCell(f);const c=cellC(x,y);n.f=f;n.base=f*FH;n.x=c[0];n.z=c[1];
-    if(!S.flags.esc1){S.flags.esc1=1;say0([['谷ちゃん','はぁ…はぁ…なんとか…撒いたか…'],['谷ちゃん','なんなんだよ、あいつ…早くここから出ないと…'],['谷ちゃん','外に出るには…鍵が要るよな…']],()=>{setObj('脱出の手がかりを探せ（3階の『島田ゼミ研究室』が怪しい）');checkpoint()})}
+    if(!S.flags.esc1){S.flags.esc1=1;say0([['谷ちゃん','はぁ…はぁ…なんとか…撒いたか…'],['谷ちゃん','なんなんだよ、あいつ…早くここから出ないと…'],['谷ちゃん','外に出るには…鍵が要るよな…']],()=>{setObj(S.keys.includes(1)?'3階の『視聴覚室』を開けよう':'脱出の手がかりを探せ（3階の『島田ゼミ研究室』が怪しい）');checkpoint()})}
     else{note('…撒いたようだ。','#aaa');checkpoint()}}
   else{n.mode='gone';note(`${CHARS[n.id].name}は、どこかへ消えた…`,'#aaa');setTimeout(checkpoint,50)}}
 /* ---- player ---- */
@@ -556,6 +597,10 @@ function updPlayer(dt){
   PL.f=clamp(Math.round(PL.y/FH),0,2);PL.mv=m;
 
 }
+function npcStep(n,d,dt){if(d<1e-4||d>3)return;const run=d/dt>2.4;n.sacc=(n.sacc||0)+d;const L=run?1.05:.75;if(n.sacc<L)return;n.sacc=0;
+  const dx=n.x-PL.x,dz=n.z-PL.z,dy=Math.abs(n.base-PL.y),dist=Math.hypot(dx,dz)+dy*2.2;if(dist>34)return;
+  const pan=dist>.1?clamp((dx*-Math.cos(PL.yaw)+dz*Math.sin(PL.yaw))/Math.max(.5,Math.hypot(dx,dz)),-1,1):0;
+  AUD.fstep(Math.min(1,1.6/(1+dist*dist*.018))*(dy>1.8?.5:1),pan,run,n.naked,dy>1.8)}
 function caught(n){if(MODE!=='play')return;MODE='caught';AUD.chase(false);AUD.scream();JUMP={n,t:0};}
 let JUMP=null;
 /* ---- interaction ---- */
@@ -587,15 +632,14 @@ function placeNPC(n,f,x,z,yaw){n.f=f;n.base=f*FH;n.x=x;n.z=z;n.yaw=yaw;n.dist=nu
 function faceTo(n){return Math.atan2(PL.x-n.x,PL.z-n.z)}
 function evStart(){const R=FLOORS[1].rooms[1];const[x,z]=cellC(R.s+4,R.y0+1);PL.f=1;PL.y=FH;PL.x=x;PL.z=z;PL.yaw=0;PL.pitch=-.35;FADE=1.6;
   scene([{say:['','ある日、突然目を覚ました。']},{say:['谷ちゃん','……ここは…どこだ？']}],()=>{setObj('校内を調べよう');checkpoint()})}
-function evHayate(){const n=NPC.hayate;const west=PL.x<34;placeNPC(n,1,west?(PL.x+6.5):(PL.x-6.5),16,0);n.yaw=faceTo(n);n.mode='idle';n.naked=false;n.pose={ph:0,amp:0};
-  checkpointPre();AUD.sting(.4);
+function evHayate(){const n=NPC.hayate;checkpointPre();n.approach=4;n.sp=null;n.yaw=faceTo(n);n.mode='idle';n.naked=false;n.pose={ph:0,amp:0};AUD.sting(.4);
   scene([{fn:()=>zoom(34,1.45,1.5)},{wait:1.6},{fn:()=>zoom(24,1.62,1.2)},{say:['颯','ん？あ、谷ちゃんじゃん。何してるの？']},{say:['谷ちゃん','颯…？おまえこそ…ここで何してんだよ']},{say:['颯','なにってｗｗなんでもいいじゃん！']},{say:['谷ちゃん','え？…']},{fn:()=>{n.pose={grin:1};zoom(16,1.64,.8)}},{say:['颯','谷ちゃん。']},{say:['颯','パチいこ']},
     {fn:()=>{n.naked=true;n.pose={grin:1,wide:1};FADE=.35;FADEC='#fff';shake=.6;AUD.sting(1);zoom(40,1.0,8)}},{wait:1.4},{fn:()=>zoom(30,1.55,3)},{say:['谷ちゃん','うわぁ！']}],()=>{S.flags.hayate=1;startChase(n);setObj('逃げろ！')},n)}
-function evShimada(R){const n=NPC.shimada;const[x,z]=cellC(R.s+4,R.y0+3);placeNPC(n,PL.f,x,z,0);n.yaw=faceTo(n);n.mode='idle';n.naked=true;n.pose={};
-  checkpointPre();NPC.hayate.saveMode=NPC.hayate.mode;NPC.hayate.mode='off';AUD.sting(.6);
+function evShimada(){const n=NPC.shimada;checkpointPre();n.approach=4.5;n.sp=null;n.yaw=faceTo(n);n.mode='idle';n.naked=true;n.pose={};
+  NPC.hayate.saveMode=NPC.hayate.mode;NPC.hayate.mode='off';AUD.sting(.6);
   scene([{fn:()=>zoom(46,1.1,6)},{wait:1.3},{fn:()=>{zoom(18,1.66,1.4);n.pose={reach:1,wide:1}}},{wait:.8},{fn:()=>{shake=.4;AUD.sting(1)}},{say:['島田えいじ','まってたぞ…！']},{fn:()=>zoom(40,1.1,5)},{say:['谷ちゃん','うわぁぁっ！']}],()=>{S.flags.shimada=1;startChase(n);setObj('逃げろ！（机の上に鍵がある）')},n)}
-function evAkitaka(R){const n=NPC.akitaka;const[x,z]=cellC(R.s+1,R.y0+2);placeNPC(n,PL.f,x,z,0);n.yaw=faceTo(n);n.mode='idle';n.naked=false;n.pose={noPoop:1};
-  checkpointPre();NPC.hayate.saveMode=NPC.hayate.mode;NPC.hayate.mode='off';
+function evAkitaka(){const n=NPC.akitaka;checkpointPre();n.approach=3;n.sp=null;n.yaw=faceTo(n);n.mode='idle';n.naked=false;n.pose={noPoop:1};
+  NPC.hayate.saveMode=NPC.hayate.mode;NPC.hayate.mode='off';
   scene([{fn:()=>zoom(30,1.5,2)},{say:['あきたか','あれｗｗｗ谷ちゃんじゃんｗｗｗお前ここでなにしてんのｗｗ']},{say:['谷ちゃん','あきたか！良かった…お前無事だったんだな！']},{say:['あきたか','なんだよ急にｗｗｗ']},
     {fn:()=>{n.pose={noPoop:1,tilt:.45,nod:.25};AUD.sting(.4);zoom(15,1.64,.7)}},{wait:2.2},{fn:()=>{n.pose={noPoop:1,tilt:.2}}},{say:['あきたか','なぁ…これ見てよ。']},{fn:()=>{n.pose={};zoom(13,1.2,2.2)}},{wait:1.6},{say:['谷ちゃん','え？']},
     {fn:()=>{n.pose={knead:1,grin:1};AUD.squish();zoom(18,1.4,1.5)}},{say:['あきたか','颯のウンコを、こう']},{fn:()=>{AUD.squish();shake=.4;AUD.sting(1)}},{wait:1.4}],
@@ -606,9 +650,7 @@ function evFinal(){const n=NPC.hayate;const R=FLOORS[0].rooms[2];const[x,z]=cell
 function evEnding(){MODE='end';AUD.chase(false);AUD.open();S.cleared=true;FADE=0;END={t:0};try{localStorage.removeItem(SAVEK)}catch(e){}}
 let END=null;
 function checkEvents(){if(MODE!=='play')return;const F=FLOORS[PL.f],cx=Math.floor(PL.x/CS),cz=Math.floor(PL.z/CS),rid=F.rid[cz]&&F.rid[cz][cx],c=F.g[cz][cx];
-  if(!S.flags.hayate&&PL.f===1&&(cz===7||cz===8))evHayate();
-  if(S.flags.esc1&&!S.flags.shimada&&rid>=0&&F.rooms[rid].kind==='seminar'&&c===','&&!activeChaser())evShimada(F.rooms[rid]);
-  if(S.flags.shimada&&!S.flags.akitaka&&rid>=0&&F.rooms[rid].kind==='av'&&c===','&&!activeChaser())evAkitaka(F.rooms[rid]);}
+}
 /* ---- notes ---- */
 const NOTES=[];
 function placeNotes(){NOTES.length=0;const R2=FLOORS[1].rooms[1];NOTES.push({f:1,x:(R2.s+1)*CS+.85,z:(R2.y0+2)*CS+1,y:.88,text:'机の上のメモ：「3階の『島田ゼミ研究室』には近づくな。」'});
@@ -622,19 +664,24 @@ function checkpointPre(){CP=snap();try{localStorage.setItem(SAVEK,CP)}catch(e){}
 function restore(js){const d=JSON.parse(js);Object.assign(PL,d.PL,{hide:null,st:100,trans:0,pitch:0});if(PL.y===undefined)PL.y=PL.f*FH;S.flags=d.S.flags||{};S.keys=d.S.keys||[];S.unlocked=d.S.unlocked||[];S.obj=d.S.obj||'';S.hunt=!!d.S.hunt;S.cleared=false;PLAYT=d.play||0;
   FLOORS.length=0;MESH=[];genFloors();for(const u of S.unlocked){const[f,i]=u.split(':').map(Number),R=FLOORS[f].rooms[i];for(const dx of[R.s+1,R.e-1])FLOORS[f].g[R.wallRow][dx]='D'}for(let f=0;f<3;f++)buildFloor(f);buildStairs();
   for(const id of['hayate','shimada','akitaka']){const n=mkNPC(id),o=d.npc[id];if(o){Object.assign(n,{f:o.f,x:o.x,z:o.z,yaw:o.yaw,mode:o.mode,naked:o.naked,base:o.f*FH})}}
+  setupPre();
   if(S.hunt){const n=NPC.hayate;n.mode='hunt';n.naked=true;n.warpT=4;n.grace=2;warpNear(n);AUD.chase(true)}
   placeNotes();MODE='play';SCN=null;JUMP=null;FADE=1}
+function setupPre(){const H=NPC.hayate,Sm=NPC.shimada,A=NPC.akitaka;
+  if(!S.flags.hayate&&!['wander'].includes(H.mode)){const[x,z]=cellC(31,7);placeNPC(H,1,x,z+1,-Math.PI/2);H.mode='wander';H.naked=false;H.pt=null}
+  for(const n of[Sm,A]){if(S.flags[n.id]||n.mode==='room')continue;const rm=roomOf(n.id),R=rm.R;const[x,z]=cellC(R.s+3,R.y0+2);placeNPC(n,rm.f,x,z,0);n.mode='room';n.naked=n.id==='shimada';n.pt=null}}
 function newGame(){FLOORS.length=0;MESH=[];genFloors();for(let f=0;f<3;f++)buildFloor(f);buildStairs();S.flags={};S.keys=[];S.unlocked=[];S.hunt=false;S.cleared=false;S.obj='';PLAYT=0;
-  for(const id of['hayate','shimada','akitaka'])mkNPC(id);placeNotes();MODE='play';evStart()}
+  for(const id of['hayate','shimada','akitaka'])mkNPC(id);setupPre();placeNotes();MODE='play';evStart()}
 /* ---- update ---- */
 function update(dt){RT+=dt;for(const m of HUDMSG)m.t-=dt;while(HUDMSG.length&&HUDMSG[0].t<=0)HUDMSG.shift();FADE=Math.max(0,FADE-dt*1.5);shake=Math.max(0,shake-dt);
   if(MODE==='scene'&&SCN){if(SCN.waitT>0){SCN.waitT-=dt;if(SCN.waitT<=0)nextStep()}if(SCN&&SCN.cur)SCN.ct+=dt*28;
+    if(SCN&&SCN.look&&SCN.look.approach){const n=SCN.look,dx=PL.x-n.x,dz=PL.z-n.z,d=Math.hypot(dx,dz);if(d>n.approach){const st=Math.min(d-n.approach,1.3*dt),ox=n.x,oz=n.z;n.x+=dx/d*st;n.z+=dz/d*st;collide(n,n.f,.28);n.ph+=st*2.6;n.yaw=Math.atan2(dx,dz);n.pose=Object.assign({},n.pose,{ph:n.ph,amp:.45});npcStep(n,Math.hypot(n.x-ox,n.z-oz),dt)}else if(n.pose.amp){n.pose=Object.assign({},n.pose,{amp:0})}}
     if(SCN&&SCN.look){const n=SCN.look,a=Math.atan2(n.x-PL.x,n.z-PL.z);let d=a-PL.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));PL.yaw+=d*Math.min(1,dt*4);const dy=Math.hypot(n.x-PL.x,n.z-PL.z);PL.pitch+=(Math.atan2(n.base+ZOOM.aim-(PL.f*FH+1.6),dy)-PL.pitch)*Math.min(1,dt*4)}}
   ZOOM.fov+=(ZOOM.t-ZOOM.fov)*Math.min(1,dt*ZOOM.sp);
   if(MODE==='caught'&&JUMP){JUMP.t+=dt;if(JUMP.t>1.6&&!JUMP.ui){JUMP.ui=1;UI.gameOver()}return}
   if(MODE==='end'){END.t+=dt;return}
   if(MODE!=='play')return;
-  PLAYT+=dt;updPlayer(dt);for(const id in NPC)updNPC(NPC[id],dt);checkEvents();
+  PLAYT+=dt;updPlayer(dt);for(const id in NPC){const n=NPC[id],ox=n.x,oz=n.z,ob=n.base;updNPC(n,dt);npcStep(n,Math.hypot(n.x-ox,n.z-oz,n.base-ob),dt)}checkEvents();
   for(const id in NPC){const n=NPC[id];if(n.mode==='off'&&n.saveMode&&!activeChaser()&&id==='hayate'){n.mode=n.saveMode;n.saveMode=null}}
   const n=activeChaser();AUD.near(n&&Math.abs(n.base-PL.y)<2?Math.hypot(n.x-PL.x,n.z-PL.z):99)}
 /* ================= rendering, HUD, title, input ================= */
@@ -667,7 +714,7 @@ function render3D(){const W2=glc.width,H2=glc.height;gl.viewport(0,0,W2,H2);gl.c
   const mos=[];
   setU(PC,fl);
   const F=FLOORS[f];if(F.keyPos)for(const k of[1,2,3])if(!S.keys.includes(k)&&F.keyPos[k]){const p=F.keyPos[k];drawKey(p[0],f*FH+p[1]+.06,p[2],RT)}
-  for(const id in NPC){const n=NPC[id];if(Math.abs(n.base-PL.y)>5.5||!['idle','chase','patrol','hunt'].includes(n.mode))continue;if(MODE==='caught'&&JUMP&&JUMP.n===n)n.pose={grin:1,wide:1,tiny:1,open:1};
+  for(const id in NPC){const n=NPC[id];if(Math.abs(n.base-PL.y)>5.5||!['idle','chase','patrol','hunt','wander','room'].includes(n.mode))continue;if(MODE==='caught'&&JUMP&&JUMP.n===n)n.pose={grin:1,wide:1,tiny:1,open:1};
     drawHuman(n,n.x,n.base,n.z,n.yaw,n.pose||{},n.naked,MODE==='scene'?.12:.05);if(n.naked)mos.push(n)}
   if(mos.length){setU(PW,fl);gl.bindTexture(gl.TEXTURE_2D,TX.mosaic);gl.uniform1f(PW.u.uEmit,.5);for(const n of mos){const p=[n.x+Math.sin(n.yaw)*.05,n.base+.86,n.z+Math.cos(n.yaw)*.05];const dx=eye[0]-p[0],dz=eye[2]-p[2],dl=Math.hypot(dx,dz)||1;const ox=dx/dl*.2,oz=dz/dl*.2,rx=-dz/dl*.15,rz=dx/dl*.15,c=[p[0]+ox,p[1],p[2]+oz];
     dynQuad([[c[0]-rx,c[1]+.14,c[2]-rz],[c[0]+rx,c[1]+.14,c[2]+rz],[c[0]+rx,c[1]-.12,c[2]+rz],[c[0]-rx,c[1]-.12,c[2]-rz],[dx/dl,0,dz/dl]],[[0,0],[1,0],[1,1],[0,1]])}}
