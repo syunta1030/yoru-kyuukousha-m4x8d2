@@ -44,7 +44,7 @@ button:active{background:#5a0a0a}
  <div><button id="instBtn" class="hide" style="font-size:13px;padding:6px 14px">ホームに追加する方法</button></div>
  <div class="note">移動：左スティック（WASD）／視点：右スティック・画面ドラッグ（マウス）／走る：Shift・走るボタン／調べる：E・クリック・調べるボタン</div>
  <div class="note" id="noGL"></div>
- <div class="note" style="opacity:.6">v7.0 (12/23 23:17)　※この物語はフィクションです</div>
+ <div class="note" style="opacity:.6">v7.1 (12/23 23:25)　※この物語はフィクションです</div>
 </div>
 <div id="modal" class="ov hide"><div id="mbox"></div></div>
 <div id="inst" class="ov hide"><div class="box"><h3>ホーム画面に追加しよう</h3><ol id="instSteps"></ol><div class="row"><button id="instGo" class="hide">ホームに追加する</button><button id="instClose">閉じる</button><button id="instNever">今後表示しない</button></div><div class="sub">追加すると、全画面のアプリとして遊べます</div></div></div>
@@ -227,7 +227,7 @@ function buildFloor(f){const F=FLOORS[f],G=F.g,B={};const base=f*FH;F.props=[];F
  // room-specific furniture
  for(const R of F.rooms)furnish(F,R,box,quad);
  // corridor props: lockers, fire lights, exit signs
- for(let x=4;x<=31;x++){if(G[6][x]==='#'&&x%3===0&&G[6][x-1]==='#')box('locker',x*CS+.15,0,14.0,x*CS+1.85,1.8,14.4,.5);if(G[9][x]==='#'&&x%4===1&&G[9][x+1]==='#')box('locker',x*CS+.15,0,17.6,x*CS+1.85,1.8,18.0,.5)}
+ for(let x=4;x<=31;x++){if(G[6][x]==='#'&&x%3===0&&G[6][x-1]==='#'){box('locker',x*CS+.15,0,13.85,x*CS+1.85,1.8,14.4,.5);F.hides.push({x:x*CS+1,z:15.1,lx:x*CS+1,lz:14.2,face:0,f})}if(G[9][x]==='#'&&x%4===1&&G[9][x+1]==='#'){box('locker',x*CS+.15,0,17.6,x*CS+1.85,1.8,18.15,.5);F.hides.push({x:x*CS+1,z:16.9,lx:x*CS+1,lz:17.8,face:Math.PI,f})}}
  for(const sx of[2,33]){const X=sx<17?2.05:69.95,Z=16;quad('green',[X,2.75,Z-.5],[X,2.75,Z+.5],[X,2.35,Z+.5],[X,2.35,Z-.5],[sx<17?1:-1,0,0],0,0,1,1);F.lights.push([X+(sx<17?.5:-.5),2.4+base,Z,.06,.4,.12])}
  for(let x=6;x<=30;x+=8){quad('redl',[x*CS,1.6,14.02],[x*CS+.12,1.6,14.02],[x*CS+.12,1.48,14.02],[x*CS,1.48,14.02],[0,0,1],0,0,1,1);F.lights.push([x*CS+.06,1.5+base,14.6,.25,.02,.01])}
  for(const R of F.rooms){const sx=(R.s+1)*CS+.3,z=R.north?14.03:17.97,n=R.north?[0,0,1]:[0,0,-1];F.signs.push({tex:signTex(R.name),a:[sx,2.55+base,z],w:1.4,n,north:R.north});
@@ -549,7 +549,7 @@ function sees(n){if(PL.hide||Math.abs(n.base-PL.y)>1.8)return false;const dx=PL.
   if(d>3.5&&(Math.sin(n.yaw)*dx+Math.cos(n.yaw)*dz)/d<.35)return false;return los(n.f,n.x,n.z,PL.x,PL.z)}
 /* ---- NPC movement ---- */
 function goToward(n,tf,tx,tz,spd,dt){if(n.sp){const p=n.sp[0],dx=p[0]-n.x,dz=p[1]-n.z,dy=p[2]-n.base,d=Math.hypot(dx,dz,dy);const st=Math.min(d,spd*.95*dt);
-    if(d>.01){n.x+=dx/d*st;n.z+=dz/d*st;n.base+=dy/d*st;const a=Math.atan2(dx,dz);let da=a-n.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));n.yaw+=da*Math.min(1,dt*10);n.ph+=st*2.6}
+    if(d>.01){n.x+=dx/d*st;n.z+=dz/d*st;n.base+=dy/d*st;const a=Math.atan2(dx,dz);let da=a-n.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));n.yaw+=da*Math.min(1,dt*10);n.ph+=st*2.6*phK(n)}
     if(d<.05){n.sp.shift();if(!n.sp.length){n.sp=null;n.f=clamp(Math.round(n.base/FH),0,2);n.base=n.f*FH;n.dist=null}}return}
   {const s=inShaft(tx,tz);if(s){tx=s.div<17?3:69;tz=15}}
   const cx=Math.floor(n.x/CS),cy=Math.floor(n.z/CS);
@@ -562,13 +562,14 @@ function goToward(n,tf,tx,tz,spd,dt){if(n.sp){const p=n.sp[0],dx=p[0]-n.x,dz=p[1
   if(!best){stepTo(n,tx,tz,spd,dt);return}
   if(best[3]){n.sp=stairPts(best[3][0],best[3][1]==='u',n.f);return}
   const[gx,gz]=cellC(best[1],best[2]);stepTo(n,gx,gz,spd,dt)}
+function phK(n){return n.id==='shimada'&&n.mode==='chase'?.45:1}
 function stepTo(n,tx,tz,spd,dt){const dx=tx-n.x,dz=tz-n.z,d=Math.hypot(dx,dz);if(d<.02)return;const s=Math.min(d,spd*dt);n.x+=dx/d*s;n.z+=dz/d*s;collide(n,n.f,.28);if(inShaft(n.x,n.z)&&n.z<14.2){n.z=14.2}
-  const a=Math.atan2(dx,dz);let da=a-n.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));n.yaw+=da*Math.min(1,dt*10);n.ph+=s*2.6;n.moving=1;
+  const a=Math.atan2(dx,dz);let da=a-n.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));n.yaw+=da*Math.min(1,dt*10);n.ph+=s*2.6*phK(n);n.moving=1;
 }
 function randomCell(f,filter){for(let i=0;i<400;i++){const x=1+ri(MW-2),y=1+ri(MH-2),c=FLOORS[f].g[y][x];if((c==='.'||c===',')&&(!filter||filter(x,y)))return[x,y]}return[10,7]}
 /* ---- chasers ---- */
 const SPD={hayate:3.75,shimada:3.5,akitaka:3.6};
-function startChase(n){n.approach=0;n.stairF=0;n.mode='chase';n.lost=0;n.last={f:PL.f,x:PL.x,z:PL.z};n.seenT=0;n.grace=.9;AUD.chase(true)}
+function startChase(n){n.approach=0;n.stairF=0;n.sawHide=0;n.knew=0;n.mode='chase';n.lost=0;n.last={f:PL.f,x:PL.x,z:PL.z};n.seenT=0;n.grace=.9;AUD.chase(true)}
 function roomOf(id){const f=id==='hayate'?1:2,k=id==='shimada'?'seminar':'av';return id==='hayate'?null:{f,R:FLOORS[f].rooms.find(r=>r.kind===k)}}
 function inRoom(rm){if(PL.f!==rm.f)return false;const F=FLOORS[rm.f],cx=Math.floor(PL.x/CS),cz=Math.floor(PL.z/CS);return F.rid[cz]&&F.rid[cz][cx]===rm.R.i&&F.g[cz][cx]!=='D'}
 function canMeet(id){if(MODE!=='play'||activeChaser())return false;if(id==='hayate')return!S.flags.hayate;if(id==='shimada')return S.flags.hayate&&!S.flags.shimada;return S.flags.shimada&&!S.flags.akitaka}
@@ -590,7 +591,7 @@ function updNPC(n,dt){if(n.mode==='off'||n.mode==='gone'||n.mode==='idle')return
     if(n.warpT<=0||(n.f!==PL.f&&n.warpT<10)){warpNear(n)}
     if(n.grace<=0)goToward(n,PL.f,PL.x,PL.z,4.0,dt);catchCheck(n);return}
   // chase
-  n.pose={ph:n.ph,amp:1.1,run:0,lean:.06,reachOne:n.id==='shimada',knead:n.id==='akitaka',grin:1};
+  n.pose=n.id==='akitaka'?{ph:n.ph,amp:1,run:1,lean:.15,show:1,grin:1}:n.id==='shimada'?{ph:n.ph,amp:.6,run:0,lean:0}:{ph:n.ph,amp:1.1,run:0,lean:.06,grin:1};
   if(n.grace>0)return;
   if(PL.hide&&n.knew&&!n.sawHide)n.sawHide=1;
   if(PL.hide&&n.sawHide){goToward(n,PL.f,PL.hide.x,PL.hide.z,SPD[n.id],dt);if(Math.hypot(PL.hide.x-n.x,PL.hide.z-n.z)<1&&n.f===PL.f)caught(n);return}
@@ -618,7 +619,7 @@ function updPlayer(dt){
   PL.f=clamp(Math.round(PL.y/FH),0,2);PL.mv=m;
 
 }
-function npcStep(n,d,dt){if(d<1e-4||d>3)return;const run=false;n.sacc=(n.sacc||0)+d;const L=run?1.05:1.2;if(n.sacc<L)return;n.sacc=0;
+function npcStep(n,d,dt){if(d<1e-4||d>3)return;const run=false;n.sacc=(n.sacc||0)+d;const L=run?1.05:1.2/phK(n);if(n.sacc<L)return;n.sacc=0;
   const dx=n.x-PL.x,dz=n.z-PL.z,dy=Math.abs(n.base-PL.y),dist=Math.hypot(dx,dz)+dy*2.2;if(dist>34)return;
   const pan=dist>.1?clamp((dx*-Math.cos(PL.yaw)+dz*Math.sin(PL.yaw))/Math.max(.5,Math.hypot(dx,dz)),-1,1):0;
   AUD.fstep(Math.min(1,1.6/(1+dist*dist*.018))*(dy>1.8?.5:1),pan,run,n.naked,dy>1.8)}
@@ -634,7 +635,7 @@ function focusTarget(){if(PL.hide)return{kind:'unhide'};let best=null,bs=-1;for(
 const KEYN={1:'視聴覚室の鍵',2:'校長室の鍵',3:'玄関の鍵'};
 function interact(){if(MODE!=='play')return;const o=focusTarget();if(!o)return;
   if(o.kind==='unhide'){const h=PL.hide;PL.hide=null;PL.x=h.x;PL.z=h.z;PL.yaw=h.face;AUD.door();return}
-  if(o.kind==='hide'){if(S.hunt){note('…今隠れても、きっと見つかる。','#c08080');return}const n=activeChaser();if(n&&n.mode==='chase'){n.knew=n.f===PL.f&&n.seenT<1.2&&Math.hypot(PL.x-n.x,PL.z-n.z)<7}PL.hide=o.h;AUD.door();note('ロッカーに隠れた…（もう一度「調べる」で出る）','#aaa',3);return}
+  if(o.kind==='hide'){if(S.hunt){note('…今隠れても、きっと見つかる。','#c08080');return}for(const id in NPC){const n=NPC[id];if(n.mode!=='chase'&&n.mode!=='patrol')continue;const saw=sees(n)||(n.mode==='chase'&&n.seenT<.35&&n.f===PL.f&&Math.hypot(PL.x-n.x,PL.z-n.z)<9);if(n.mode==='chase')n.knew=saw;else if(saw){startChase(n);n.knew=1;n.sawHide=1;AUD.sting()}}PL.hide=o.h;AUD.door();note('ロッカーに隠れた…（もう一度「調べる」で出る）','#aaa',3);return}
   if(o.kind==='note'){say0([['',o.n.text]]);return}
   if(o.kind==='key'){if(o.k===3){checkpointPre();S.keys.push(3);AUD.key();note('『玄関の鍵』を手に入れた！','#ffd870',4);evFinal();return}S.keys.push(o.k);AUD.key();note(`『${KEYN[o.k]}』を手に入れた！`,'#ffd870',4);
     if(o.k===1)setObj('3階の『視聴覚室』を開けよう');if(o.k===2)setObj('1階の『校長室』を開けよう');if(!activeChaser())checkpoint();return}
@@ -696,7 +697,7 @@ function newGame(){FLOORS.length=0;MESH=[];genFloors();for(let f=0;f<3;f++)build
 /* ---- update ---- */
 function update(dt){RT+=dt;for(const m of HUDMSG)m.t-=dt;while(HUDMSG.length&&HUDMSG[0].t<=0)HUDMSG.shift();FADE=Math.max(0,FADE-dt*1.5);shake=Math.max(0,shake-dt);
   if(MODE==='scene'&&SCN){if(SCN.waitT>0){SCN.waitT-=dt;if(SCN.waitT<=0)nextStep()}if(SCN&&SCN.cur)SCN.ct+=dt*28;
-    if(SCN&&SCN.look&&SCN.look.approach){const n=SCN.look,dx=PL.x-n.x,dz=PL.z-n.z,d=Math.hypot(dx,dz);if(d>n.approach){const st=Math.min(d-n.approach,1.3*dt),ox=n.x,oz=n.z;n.x+=dx/d*st;n.z+=dz/d*st;collide(n,n.f,.28);n.ph+=st*2.6;n.yaw=Math.atan2(dx,dz);n.pose=Object.assign({},n.pose,{ph:n.ph,amp:.45});npcStep(n,Math.hypot(n.x-ox,n.z-oz),dt)}else if(n.pose.amp){n.pose=Object.assign({},n.pose,{amp:0})}}
+    if(SCN&&SCN.look&&SCN.look.approach){const n=SCN.look,dx=PL.x-n.x,dz=PL.z-n.z,d=Math.hypot(dx,dz);if(d>n.approach){const st=Math.min(d-n.approach,1.3*dt),ox=n.x,oz=n.z;n.x+=dx/d*st;n.z+=dz/d*st;collide(n,n.f,.28);n.ph+=st*2.6*phK(n);n.yaw=Math.atan2(dx,dz);n.pose=Object.assign({},n.pose,{ph:n.ph,amp:.45});npcStep(n,Math.hypot(n.x-ox,n.z-oz),dt)}else if(n.pose.amp){n.pose=Object.assign({},n.pose,{amp:0})}}
     if(SCN&&SCN.look){const n=SCN.look,a=Math.atan2(n.x-PL.x,n.z-PL.z);let d=a-PL.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));PL.yaw+=d*Math.min(1,dt*4);const dy=Math.hypot(n.x-PL.x,n.z-PL.z);PL.pitch+=(Math.atan2(n.base+ZOOM.aim-(PL.f*FH+1.6),dy)-PL.pitch)*Math.min(1,dt*4)}}
   ZOOM.fov+=(ZOOM.t-ZOOM.fov)*Math.min(1,dt*ZOOM.sp);
   if(MODE==='caught'&&JUMP){JUMP.t+=dt;if(JUMP.t>1.6&&!JUMP.ui){JUMP.ui=1;UI.gameOver()}return}
