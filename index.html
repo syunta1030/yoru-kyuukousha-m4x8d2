@@ -27,6 +27,11 @@ button:active{background:#5a0a0a}
 .pb{position:absolute;margin:0;padding:0;border-radius:50%;border:2px solid #ffffff55;background:#0008;color:#ddd;font-size:14px;display:flex;align-items:center;justify-content:center;touch-action:none}
 .pb.on{background:#fff3}
 #bAct{width:76px;height:76px;right:max(170px,calc(env(safe-area-inset-right) + 160px));bottom:84px}#bRun{width:64px;height:64px;right:max(176px,calc(env(safe-area-inset-right) + 166px));bottom:12px}
+#inst{z-index:60;background:#000e;font-family:sans-serif;padding:16px;box-sizing:border-box}
+#inst .box{max-width:440px;width:100%;border:1px solid #8a1010;border-radius:10px;background:#140404;padding:18px 16px;text-align:left}
+#inst h3{margin:0 0 10px;font-size:18px;color:#f0c0b0;text-align:center}#inst ol{margin:0;padding-left:1.4em;font-size:15px;line-height:1.7}#inst li{margin:6px 0}
+#inst .ic{display:inline-block;border:1px solid #aaa;border-radius:4px;padding:0 5px;margin:0 2px;font-size:13px}#inst .row{display:flex;flex-wrap:wrap;justify-content:center;margin-top:12px}
+#inst button{font-size:15px;padding:8px 16px;font-family:sans-serif}#inst .sub{font-size:12px;color:#a89890;margin-top:8px;text-align:center}
 #rotate{display:none}
 @media (orientation:portrait) and (max-width:820px){#rotate{display:flex;position:fixed;inset:0;z-index:50;background:#000;align-items:center;justify-content:center;font-size:20px;text-align:center}}
 </style></head>
@@ -36,11 +41,13 @@ button:active{background:#5a0a0a}
 <div id="pad" class="hide"><div class="stk" id="stL"><small>移動</small><div class="kn"></div></div><div class="stk" id="stR"><small>視点</small><div class="kn"></div></div><button class="pb" id="bAct">調べる</button><button class="pb" id="bRun">走る</button></div>
 <div id="title" class="ov">
  <div><button id="start">はじめから</button><button id="cont" class="hide">つづきから</button><button id="mute">音：ON</button></div>
+ <div><button id="instBtn" class="hide" style="font-size:13px;padding:6px 14px">ホームに追加する方法</button></div>
  <div class="note">移動：左スティック（WASD）／視点：右スティック・画面ドラッグ（マウス）／走る：Shift・走るボタン／調べる：E・クリック・調べるボタン</div>
  <div class="note" id="noGL"></div>
- <div class="note" style="opacity:.6">v6.9 (12/23 23:16)　※この物語はフィクションです</div>
+ <div class="note" style="opacity:.6">v7.0 (12/23 23:17)　※この物語はフィクションです</div>
 </div>
 <div id="modal" class="ov hide"><div id="mbox"></div></div>
+<div id="inst" class="ov hide"><div class="box"><h3>ホーム画面に追加しよう</h3><ol id="instSteps"></ol><div class="row"><button id="instGo" class="hide">ホームに追加する</button><button id="instClose">閉じる</button><button id="instNever">今後表示しない</button></div><div class="sub">追加すると、全画面のアプリとして遊べます</div></div></div>
 <div id="rotate"><div>📱↻<br>横向きにしてください</div></div>
 <script>
 'use strict';
@@ -827,6 +834,26 @@ resize();
 if(gl){try{initShaders();makeTextures();SH={sph:shapeSphere(),cyl:shapeCyl(),box:shapeBox(),tor:shapeTorus(),cone:shapeCone()};DQ=geoBuf(new Array(48).fill(0),8)}catch(e){console.error(e);$('noGL').textContent='3D表示の準備に失敗しました：'+e.message;gl=null}}
 if(!gl){$('noGL').textContent=$('noGL').textContent||'この端末は3D表示（WebGL2）に対応していません。';$('start').disabled=true}
 toTitle();
+/* ---- add-to-home guide ---- */
+(()=>{const ua=navigator.userAgent,std=(matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  const iOS=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua),inApp=/Line\/|FBAN|FBAV|Instagram|Twitter|TikTok|MicroMessenger|KAKAOTALK/i.test(ua);
+  if(std||!(iOS||android))return;let deferred=null;
+  const steps=()=>{const L=[];
+    if(inApp)L.push(['右下か右上の ',['…'],' メニューから「',iOS?'Safariで開く':'ブラウザで開く','」をタップ']);
+    if(iOS){L.push(['画面下（または右上）の 共有ボタン ',['□↑'],' をタップ']);L.push(['メニューを下にスクロールして「ホーム画面に追加」をタップ']);L.push(['右上の「追加」をタップ'])}
+    else if(deferred&&!inApp)L.push(['下の「ホームに追加する」ボタンをタップして「インストール」']);
+    else{L.push(['Chrome 右上の ',['⋮'],' メニューをタップ']);L.push(['「ホーム画面に追加」または「アプリをインストール」をタップ']);L.push(['「追加」（「インストール」）をタップ'])}
+    L.push(['ホーム画面の「颯」アイコンから開く']);return L};
+  const show=()=>{const ol=$('instSteps');ol.textContent='';for(const s of steps()){const li=document.createElement('li');for(const p of s){if(Array.isArray(p)){const sp=document.createElement('span');sp.className='ic';sp.textContent=p[0];li.appendChild(sp)}else li.appendChild(document.createTextNode(p))}ol.appendChild(li)}
+    $('instGo').classList.toggle('hide',!(deferred&&!inApp));$('inst').classList.remove('hide')};
+  const hide=()=>$('inst').classList.add('hide');
+  $('instBtn').classList.remove('hide');$('instBtn').onclick=e=>{e.stopPropagation();show()};
+  $('instClose').onclick=e=>{e.stopPropagation();hide()};$('instNever').onclick=e=>{e.stopPropagation();try{localStorage.setItem('hs_inst_hide','1')}catch(_){}hide()};
+  $('instGo').onclick=async e=>{e.stopPropagation();if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(_){}deferred=null;hide()};
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!$('inst').classList.contains('hide'))show()});
+  addEventListener('appinstalled',()=>{hide();$('instBtn').classList.add('hide')});
+  let never=false;try{never=localStorage.getItem('hs_inst_hide')==='1'}catch(_){}
+  if(!never)setTimeout(show,600)})();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 let last=0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;readInput(dt);if(!window.__noAuto){if(MODE!=='pause'&&MODE!=='title')update(dt);else RT+=dt}

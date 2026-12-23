@@ -1,4 +1,4 @@
-const V='hayate-v10',FILES=['./','./index.html','./icon-192.png','./icon-512.png'];
+const V='hayate-v11',FILES=['./','./index.html','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==V).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 // network first so updates arrive; cache when offline. Only this site's own files.
