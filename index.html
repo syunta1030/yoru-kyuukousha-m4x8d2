@@ -38,7 +38,7 @@ button:active{background:#5a0a0a}
  <div><button id="start">はじめから</button><button id="cont" class="hide">つづきから</button><button id="mute">音：ON</button></div>
  <div class="note">移動：左スティック（WASD）／視点：右スティック・画面ドラッグ（マウス）／走る：Shift・走るボタン／調べる：E・クリック・調べるボタン</div>
  <div class="note" id="noGL"></div>
- <div class="note" style="opacity:.6">v6.2 (12/23 22:46)　※この物語はフィクションです</div>
+ <div class="note" style="opacity:.6">v6.3 (12/23 22:53)　※この物語はフィクションです</div>
 </div>
 <div id="modal" class="ov hide"><div id="mbox"></div></div>
 <div id="rotate"><div>📱↻<br>横向きにしてください</div></div>
@@ -375,11 +375,11 @@ function drawHuman(c,x,y,z,yaw,pose,naked,glow=0){
   const C=CHARS[c.id],MM=charMeshes(c.id,naked),sk=hex(C.skin),shoe=naked?sk:hex(C.shoes),hr=hex(C.hair),sl=C.slim;
   gl.uniform1f(PC.u.uEm,glow);
   const R=M4.chain(M4.T(x,y,z),M4.RY(yaw));const ph=pose.ph||0,A=pose.amp||0,run=pose.run||0,lean=pose.lean||0;
-  const bob=Math.abs(Math.sin(ph))*.04*A;const root=M4.chain(R,M4.T(0,bob,0),M4.RX(lean));
+  const bob=Math.abs(Math.sin(ph))*(.04+run*.03)*A-run*.04*A;const root=M4.chain(R,M4.T(0,bob,0),M4.RX(lean));
   const prim=(k,M,col,sp=.2,wr=.35)=>drawShape(k,M4.mul(root,M),col,sp,wr,glow);
   drawMesh(MM.torso,root,.18,.4);
   // legs
-  for(const s of[-1,1]){const p=ph+(s>0?0:Math.PI),sw=Math.sin(p)*(.55+run*.35)*A,knee=Math.max(0,-Math.sin(p))*(.9+run*.5)*A+.05;
+  for(const s of[-1,1]){const p=ph+(s>0?0:Math.PI),sw=Math.sin(p)*(.55+run*.35)*A,knee=(Math.max(0,-Math.sin(p))*.9*(1-run)+run*(.12+1.45*Math.pow(Math.max(0,Math.cos(p)),1.3)))*A+.05;
     const Mt=M4.chain(root,M4.T(s*.088*sl,.93,0),M4.RX(-sw));drawMesh(MM.limbs.th,Mt,.12,.4);
     const Ms=M4.chain(Mt,M4.T(0,-.44,0),M4.RX(knee));drawMesh(MM.limbs.sh,Ms,.12,.4);
     const F=M4.chain(Ms,M4.T(0,-.43,.035),M4.RX(-knee*.3));
@@ -389,7 +389,7 @@ function drawHuman(c,x,y,z,yaw,pose,naked,glow=0){
   prim('cyl',M4.chain(M4.T(0,1.56,0),M4.S(.05,.07,.05)),sk,.15,.45);
   // arms
   let handR=null;
-  for(const s of[-1,1]){let sw=-Math.sin(ph+(s>0?0:Math.PI))*(.5+run*.6)*A,spread=s*(.07+run*.05),elb=.22+run*.9*A;
+  for(const s of[-1,1]){const ap=ph+(s>0?0:Math.PI);let sw=-Math.sin(ap)*(.45+run*.75)*A,spread=s*(.07+run*.07),elb=.22+run*(1.2+.25*Math.sin(ap))*A;if(pose.reachOne&&s>0){sw=-1.3+Math.sin(RT*8)*.15;spread=.08;elb=.2}
     if(pose.flail){sw=Math.sin(RT*13+s)*1.3;spread=s*(.4+Math.sin(RT*9+s)*.3);elb=.4+Math.sin(RT*11)*.4}
     if(pose.knead&&s>0){sw=-1.15;spread=.12;elb=1.35}
     if(pose.reach){sw=-1.35;spread=s*.1;elb=.15}
@@ -411,8 +411,11 @@ function drawHuman(c,x,y,z,yaw,pose,naked,glow=0){
     HD('sph',M4.chain(M4.T(s*.034,ey,.09),M4.S(pose.tiny?.0035:.0075,pose.tiny?.0035:.0075,.004)),[.12,.07,.04],.9,.1);HD('sph',M4.chain(M4.T(s*.034,ey,.0925),M4.S(.0035,.0035,.002)),BLACKC,1,0);
     if(!pose.wide)HD('sph',M4.chain(M4.T(s*.034,ey+.006,.086),M4.RX(-.2),M4.S(.018,.008,.009)),sk,.2,.4);
     HD('box',M4.chain(M4.T(s*.036,.038,.093),M4.RZ(s*(pose.angry?.3:-.1)),M4.RY(s*.25),M4.S(.024,.0055,.005)),hr,.05,.5)}
-  if(C.grin&&(pose.grin||naked)){HD('sph',M4.chain(M4.T(0,-.062-LF*.008,.088),M4.S(.036,.017,.012)),[.2,.03,.03],.3,.2);HD('box',M4.chain(M4.T(0,-.054-LF*.008,.096),M4.S(.031,.006,.003)),WHITEC,.6,.2);HD('box',M4.chain(M4.T(0,-.071-LF*.008,.095),M4.S(.026,.004,.003)),WHITEC,.6,.2)}
-  if(pose.open)HD('sph',M4.chain(M4.T(0,-.06,.09),M4.S(.022,.02,.012)),[.12,.02,.02],.3,.2);
+  const my=-.062-LF*.008;
+  if(C.grin&&(pose.grin||naked)){HD('sph',M4.chain(M4.T(0,my,.095),M4.S(.031,.0125,.0035)),[.24,.06,.06],.2,.2);HD('sph',M4.chain(M4.T(0,my+.005,.0975),M4.S(.026,.004,.002)),[.86,.84,.78],.5,.3);HD('sph',M4.chain(M4.T(0,my-.0075,.097),M4.S(.02,.0028,.0018)),[.8,.78,.72],.5,.3)}
+  if(pose.open)HD('sph',M4.chain(M4.T(0,my+.002,.095),M4.S(.019,.017,.0035)),[.18,.04,.04],.2,.2);
+  for(const s of[-1,1]){HD('sph',M4.chain(M4.T(s*.008,-.034-LF*.003,.118),M4.S(.0055,.0025,.004)),[.22,.12,.1],.1,.3);
+    HD('box',M4.chain(M4.T(s*.034,ey+(pose.wide?.013:.009),.0915),M4.RZ(s*-.12),M4.S(.016,.0013,.003)),[.1,.06,.05],.1,.3)}
   if(C.glasses){for(const s of[-1,1]){HD('tor',M4.chain(M4.T(s*.035,ey,.1),M4.RX(Math.PI/2),M4.S(.023,.02,.018)),BLACKC,.9,.2);HD('box',M4.chain(M4.T(s*.072,ey+.002,.05),M4.S(.0025,.0025,.05)),BLACKC,.8)}HD('box',M4.chain(M4.T(0,ey+.004,.104),M4.S(.011,.0025,.0025)),BLACKC,.8)}
   if(C.beard){HD('sph',M4.chain(M4.T(0,-.036,.096),M4.S(.03,.008,.012)),[.1,.08,.07],.05,.4);HD('sph',M4.chain(M4.T(0,-.103,.078),M4.S(.022,.026,.02)),[.1,.08,.07],.05,.4)}
 }
@@ -529,7 +532,7 @@ function los(f,x0,z0,x1,z1){const G=FLOORS[f].g,n=Math.ceil(Math.hypot(x1-x0,z1-
 function sees(n){if(PL.hide||Math.abs(n.base-PL.y)>1.8)return false;const dx=PL.x-n.x,dz=PL.z-n.z,d=Math.hypot(dx,dz);if(d>20)return false;
   if(d>3.5&&(Math.sin(n.yaw)*dx+Math.cos(n.yaw)*dz)/d<.35)return false;return los(n.f,n.x,n.z,PL.x,PL.z)}
 /* ---- NPC movement ---- */
-function goToward(n,tf,tx,tz,spd,dt){if(n.sp){const p=n.sp[0],dx=p[0]-n.x,dz=p[1]-n.z,dy=p[2]-n.base,d=Math.hypot(dx,dz,dy);const st=Math.min(d,spd*.8*dt);
+function goToward(n,tf,tx,tz,spd,dt){if(n.sp){const p=n.sp[0],dx=p[0]-n.x,dz=p[1]-n.z,dy=p[2]-n.base,d=Math.hypot(dx,dz,dy);const st=Math.min(d,spd*.95*dt);
     if(d>.01){n.x+=dx/d*st;n.z+=dz/d*st;n.base+=dy/d*st;const a=Math.atan2(dx,dz);let da=a-n.yaw;da=Math.atan2(Math.sin(da),Math.cos(da));n.yaw+=da*Math.min(1,dt*10);n.ph+=st*2.6}
     if(d<.05){n.sp.shift();if(!n.sp.length){n.sp=null;n.f=clamp(Math.round(n.base/FH),0,2);n.base=n.f*FH;n.dist=null}}return}
   {const s=inShaft(tx,tz);if(s){tx=s.div<17?3:69;tz=15}}
@@ -549,7 +552,7 @@ function stepTo(n,tx,tz,spd,dt){const dx=tx-n.x,dz=tz-n.z,d=Math.hypot(dx,dz);if
 function randomCell(f,filter){for(let i=0;i<400;i++){const x=1+ri(MW-2),y=1+ri(MH-2),c=FLOORS[f].g[y][x];if((c==='.'||c===',')&&(!filter||filter(x,y)))return[x,y]}return[10,7]}
 /* ---- chasers ---- */
 const SPD={hayate:3.75,shimada:3.5,akitaka:3.6};
-function startChase(n){n.approach=0;n.mode='chase';n.lost=0;n.last={f:PL.f,x:PL.x,z:PL.z};n.seenT=0;n.grace=.9;AUD.chase(true)}
+function startChase(n){n.approach=0;n.stairF=0;n.mode='chase';n.lost=0;n.last={f:PL.f,x:PL.x,z:PL.z};n.seenT=0;n.grace=.9;AUD.chase(true)}
 function roomOf(id){const f=id==='hayate'?1:2,k=id==='shimada'?'seminar':'av';return id==='hayate'?null:{f,R:FLOORS[f].rooms.find(r=>r.kind===k)}}
 function inRoom(rm){if(PL.f!==rm.f)return false;const F=FLOORS[rm.f],cx=Math.floor(PL.x/CS),cz=Math.floor(PL.z/CS);return F.rid[cz]&&F.rid[cz][cx]===rm.R.i&&F.g[cz][cx]!=='D'}
 function canMeet(id){if(MODE!=='play'||activeChaser())return false;if(id==='hayate')return!S.flags.hayate;if(id==='shimada')return S.flags.hayate&&!S.flags.shimada;return S.flags.shimada&&!S.flags.akitaka}
@@ -561,21 +564,23 @@ function updNPC(n,dt){if(n.mode==='off'||n.mode==='gone'||n.mode==='idle')return
     if(!n.pt||Math.hypot(n.pt[1]-n.x,n.pt[2]-n.z)<.5||(n.ptT-=dt)<0){if(n.pt&&Math.random()<.5){n.wait=rnd(1.5,4);n.pt=null;return}
       const f=rm?rm.f:1;const[x,y]=randomCell(f,rm?(x,y)=>FLOORS[f].rid[y][x]===rm.R.i&&FLOORS[f].g[y][x]===',':(x,y)=>Math.hypot(x*CS-PL.x,y*CS-PL.z)>8);const c=cellC(x,y);n.pt=[f,c[0],c[1]];n.ptT=25}
     goToward(n,n.pt[0],n.pt[1],n.pt[2],n.mode==='room'?.9:1.25,dt);return}
-  const see=sees(n);if(see){n.last={f:PL.f,x:PL.x,z:PL.z};n.seenT=0}else n.seenT+=dt;
+  const see=sees(n);if(see){n.last={f:PL.f,x:PL.x,z:PL.z};n.seenT=0}else{n.seenT+=dt;if(n.mode==='chase'&&!PL.hide&&n.seenT<4&&(PL.f!==n.f||inShaft(PL.x,PL.z)))n.stairF=1;
+    if(n.mode==='chase'&&!PL.hide&&(n.seenT<4||n.stairF))n.last={f:PL.f,x:PL.x,z:PL.z};
+    if(n.stairF&&(PL.hide||(n.f===PL.f&&!n.sp&&!inShaft(PL.x,PL.z)))){n.stairF=0;n.seenT=PL.hide?n.seenT:0}}
   if(n.mode==='patrol'){n.pose={ph:n.ph,amp:.6};if(see&&Math.hypot(PL.x-n.x,PL.z-n.z)<12){startChase(n);note(`${CHARS[n.id].name}に見つかった！`,'#ff6050');AUD.sting();return}
     if(!n.pt||(n.pt[0]===n.f&&Math.hypot(n.pt[1]-n.x,n.pt[2]-n.z)<.6)||(n.ptT-=dt)<0){const f=Math.random()<.55?PL.f:ri(3);const[x,y]=randomCell(f,(x,y)=>f!==PL.f||Math.hypot(x*CS-PL.x,y*CS-PL.z)>10);const c=cellC(x,y);n.pt=[f,c[0],c[1]];n.ptT=40}
     goToward(n,n.pt[0],n.pt[1],n.pt[2],1.7,dt);return}
-  if(n.mode==='hunt'){n.pose={ph:n.ph,amp:1,run:1,lean:.25,flail:1,tilt:Math.sin(RT*3)*.4,grin:1,tiny:1,wide:1};n.warpT-=dt;
+  if(n.mode==='hunt'){n.pose={ph:n.ph,amp:1,run:1.15,lean:.18,tilt:Math.sin(RT*3)*.4,grin:1,tiny:1,wide:1};n.warpT-=dt;
     if(n.warpT<=0||(n.f!==PL.f&&n.warpT<10)){warpNear(n)}
     if(n.grace<=0)goToward(n,PL.f,PL.x,PL.z,4.0,dt);catchCheck(n);return}
   // chase
-  n.pose={ph:n.ph,amp:1,run:1,lean:.2,reach:n.id==='shimada',knead:n.id==='akitaka',grin:1,flail:n.id==='hayate'&&n.naked};
+  n.pose={ph:n.ph,amp:1,run:1,lean:.14,reachOne:n.id==='shimada',knead:n.id==='akitaka',grin:1};
   if(n.grace>0)return;
   if(PL.hide&&n.knew&&!n.sawHide)n.sawHide=1;
   if(PL.hide&&n.sawHide){goToward(n,PL.f,PL.hide.x,PL.hide.z,SPD[n.id],dt);if(Math.hypot(PL.hide.x-n.x,PL.hide.z-n.z)<1&&n.f===PL.f)caught(n);return}
   if(n.last){goToward(n,n.last.f,n.last.x,n.last.z,see?SPD[n.id]:SPD[n.id]*.85,dt)}
   catchCheck(n);
-  n.lost+=see?-n.lost:dt;if(n.lost>7.5)lostChaser(n)}
+  if(see||n.seenT<4||n.stairF)n.lost=0;else n.lost+=dt;if(n.lost>5)lostChaser(n)}
 function catchCheck(n){if(Math.abs(n.base-PL.y)<1.2&&!PL.hide&&Math.hypot(PL.x-n.x,PL.z-n.z)<.75&&MODE==='play')caught(n)}
 function warpNear(n){const f=PL.f;let best=null;for(let i=0;i<200;i++){const[x,y]=randomCell(f);const[cx,cz]=cellC(x,y),d=Math.hypot(cx-PL.x,cz-PL.z);if(d<12||d>28)continue;
     const fw=(Math.sin(PL.yaw)*(cx-PL.x)+Math.cos(PL.yaw)*(cz-PL.z))/d;if(fw>.5&&los(f,PL.x,PL.z,cx,cz))continue;best=[cx,cz];break}
