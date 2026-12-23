@@ -38,7 +38,7 @@ button:active{background:#5a0a0a}
  <div><button id="start">はじめから</button><button id="cont" class="hide">つづきから</button><button id="mute">音：ON</button></div>
  <div class="note">移動：左スティック（WASD）／視点：右スティック・画面ドラッグ（マウス）／走る：Shift・走るボタン／調べる：E・クリック・調べるボタン</div>
  <div class="note" id="noGL"></div>
- <div class="note" style="opacity:.6">v6.3 (12/23 22:53)　※この物語はフィクションです</div>
+ <div class="note" style="opacity:.6">v6.4 (12/23 22:58)　※この物語はフィクションです</div>
 </div>
 <div id="modal" class="ov hide"><div id="mbox"></div></div>
 <div id="rotate"><div>📱↻<br>横向きにしてください</div></div>
@@ -481,7 +481,7 @@ const AUD={
   o2.frequency.setValueAtTime(131.5,t);o2.frequency.exponentialRampToValueAtTime(152,t+1.2);o2.frequency.exponentialRampToValueAtTime(628,t+len);v.frequency.value=6;vg.gain.value=9;v.connect(vg);vg.connect(o.frequency);vg.connect(o2.frequency);v.start(t);v.stop(t+len);
   const m=AC.createGain();m.gain.value=1;o.connect(m);o2.connect(m);const out=AC.createGain();out.gain.setValueAtTime(.0001,t);out.gain.exponentialRampToValueAtTime(.35*k,t+.3);out.gain.setValueAtTime(.35*k,t+len-.2);out.gain.exponentialRampToValueAtTime(.0001,t+len);
   for(const[f,q]of[[700,6],[1150,8],[2600,10]]){const b=AC.createBiquadFilter();b.type='bandpass';b.frequency.value=f;b.Q.value=q;m.connect(b);b.connect(out)}out.connect(MST);o.start(t);o2.start(t);o.stop(t+len);o2.stop(t+len)},
- chase(on){CHASE=on?{t:0,beat:0,next:0}:null;if(AUD.amb)AUD.amb.gain.setTargetAtTime(on?.35:1,AC.currentTime,.5)},
+ chase(on){if(on&&CHASE)return;if(AC&&CHASE&&CHASE.bus){const b=CHASE.bus;b.gain.setTargetAtTime(0,AC.currentTime,.25);setTimeout(()=>b.disconnect(),3000)}CHASE=on?{t:0,beat:0,next:0,bus:AC?(()=>{const b=AC.createGain();b.connect(MST);return b})():null}:null;if(AUD.amb)AUD.amb.gain.setTargetAtTime(on?.35:1,AC.currentTime,.5)},
  near(d){nearD=d},
  tick(){if(!AC)return;const t=AC.currentTime;
   if(nearD<14){if(t>HB){const k=1-nearD/14;HB=t+.9-k*.55;this.tone(55,.12,'sine',.35*k+.08);this.tone(50,.12,'sine',.28*k+.06,0,.16)}}
@@ -490,14 +490,16 @@ const AUD={
     else if(r<.5){this.tone(90,1.6,'sine',.5,26);this.noise(.4,.15,180,'lowpass')}
     else if(r<.7){[0,1,2].forEach(i=>this.tone([622,587,415][i]*(1+Math.random()*.01),1.4,'triangle',.035,0,i*.55))}
     else{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type='lowpass';f.frequency.value=900;s.connect(f);f.connect(g);g.connect(MST);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+2.4);g.gain.setValueAtTime(.0001,t+2.42);s.start(t);s.stop(t+2.5);this.tone(41,2.4,'sawtooth',.06,82)}}
-  if(CHASE){if(CHASE.next<t)CHASE.next=t+.05;const hunt=S.hunt;while(CHASE.next<t+.2){const b=CHASE.beat++%32,tt=CHASE.next,dl=tt-t,bar=(CHASE.beat>>5)%4;
-    if(b%8===0||b%8===3||(hunt&&b%8===6)){this.tone(62,.5,'sine',.7,28,dl);this.noise(.08,.12,120,'lowpass',dl)}
-    if(b%16===8){this.noise(.35,.22,900,'bandpass',dl);this.tone(140,.3,'square',.04,60,dl)}
-    if(b%2===0){const root=[36.7,34.6,38.9,32.7][bar];this.tone(root,.22,'sawtooth',.16,root*.98,dl);this.tone(root*2,.18,'square',.03,0,dl)}
-    if(b===0){for(const f of[293.7,311.1])this.tone(f,3.2,'sawtooth',.018,f*.97,dl);this.tone(41.2,3.2,'sine',.35,30,dl)}
-    if(hunt&&b%4===2)this.noise(.05,.07,5000,'highpass',dl);
-    if(b===16&&bar%2)this.tone(220,1.6,'sawtooth',.025,880,dl);
-    CHASE.next+=60/(hunt?150:132)/4}}}
+  if(CHASE){if(CHASE.next<t)CHASE.next=t+.05;const hunt=S.hunt;while(CHASE.next<t+.3){const k=CHASE.beat++,tt=CHASE.next,len=hunt?1.55:2.1;
+    const seq=hunt?[36.7,38.9,36.7,34.6]:[36.7,38.9];this.doo(tt,seq[k%seq.length],len,hunt?.62:.55,hunt);
+    if(k%4===0)for(const f of[293.7,311.1,415.3])this.pad(tt,f,len*4,.012);
+    CHASE.next+=len+.12}}},
+ doo(t,f,len,vol,hard){const g=AC.createGain(),lp=AC.createBiquadFilter();lp.type='lowpass';lp.Q.value=6;lp.frequency.setValueAtTime(70,t);lp.frequency.linearRampToValueAtTime(hard?320:220,t+len*.45);lp.frequency.linearRampToValueAtTime(80,t+len);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.12);g.gain.setValueAtTime(vol,t+len-.35);g.gain.exponentialRampToValueAtTime(.0001,t+len);lp.connect(g);g.connect((CHASE&&CHASE.bus)||MST);
+  const os=[['sine',f,1],['sawtooth',f,.55],['sawtooth',f*1.004,.45],['sine',f*2,.25],['sine',f/2,.6]];if(hard)os.push(['sawtooth',f*1.414,.2]);
+  for(const[ty,fr,v]of os){const o=AC.createOscillator(),og=AC.createGain();o.type=ty;o.frequency.setValueAtTime(fr,t);o.frequency.linearRampToValueAtTime(fr*.985,t+len);og.gain.value=v;o.connect(og);og.connect(ty==='sine'?g:lp);o.start(t);o.stop(t+len+.05)}},
+ pad(t,f,len,vol){const o=AC.createOscillator(),g=AC.createGain(),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;o.type='sawtooth';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*.97,t+len);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+len*.4);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(lp);lp.connect(g);g.connect((CHASE&&CHASE.bus)||MST);o.start(t);o.stop(t+len+.05)}
 };
 /* ================= game: player, chasers, events ================= */
 const PL={f:1,y:FH,x:0,z:0,yaw:0,pitch:0,st:100,stLock:0,bob:0,hide:null,mv:0,run:false};
@@ -588,8 +590,8 @@ function warpNear(n){const f=PL.f;let best=null;for(let i=0;i<200;i++){const[x,y
 function lostChaser(n){AUD.chase(false);n.lost=0;n.sawHide=0;
   if(n.id==='hayate'){n.mode='patrol';n.pt=null;const f=(PL.f+1+ri(2))%3;const[x,y]=randomCell(f);const c=cellC(x,y);n.f=f;n.base=f*FH;n.x=c[0];n.z=c[1];
     if(!S.flags.esc1){S.flags.esc1=1;say0([['谷ちゃん','はぁ…はぁ…なんとか…撒いたか…'],['谷ちゃん','なんなんだよ、あいつ…早くここから出ないと…'],['谷ちゃん','外に出るには…鍵が要るよな…']],()=>{setObj(S.keys.includes(1)?'3階の『視聴覚室』を開けよう':'脱出の手がかりを探せ（3階の『島田ゼミ研究室』が怪しい）');checkpoint()})}
-    else{note('…撒いたようだ。','#aaa');checkpoint()}}
-  else{n.mode='gone';note(`${CHARS[n.id].name}は、どこかへ消えた…`,'#aaa');setTimeout(checkpoint,50)}}
+    else{checkpoint()}}
+  else{n.mode='gone';setTimeout(checkpoint,50)}}
 /* ---- player ---- */
 const INP={mx:0,my:0,run:false,lookX:0,lookY:0};
 function updPlayer(dt){
