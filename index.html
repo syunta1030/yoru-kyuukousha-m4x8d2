@@ -38,7 +38,7 @@ button:active{background:#5a0a0a}
  <div><button id="start">はじめから</button><button id="cont" class="hide">つづきから</button><button id="mute">音：ON</button></div>
  <div class="note">移動：左スティック（WASD）／視点：右スティック・画面ドラッグ（マウス）／走る：Shift・走るボタン／調べる：E・クリック・調べるボタン</div>
  <div class="note" id="noGL"></div>
- <div class="note" style="opacity:.6">v6.4 (12/23 22:58)　※この物語はフィクションです</div>
+ <div class="note" style="opacity:.6">v6.5 (12/23 23:02)　※この物語はフィクションです</div>
 </div>
 <div id="modal" class="ov hide"><div id="mbox"></div></div>
 <div id="rotate"><div>📱↻<br>横向きにしてください</div></div>
@@ -569,7 +569,7 @@ function updNPC(n,dt){if(n.mode==='off'||n.mode==='gone'||n.mode==='idle')return
   const see=sees(n);if(see){n.last={f:PL.f,x:PL.x,z:PL.z};n.seenT=0}else{n.seenT+=dt;if(n.mode==='chase'&&!PL.hide&&n.seenT<4&&(PL.f!==n.f||inShaft(PL.x,PL.z)))n.stairF=1;
     if(n.mode==='chase'&&!PL.hide&&(n.seenT<4||n.stairF))n.last={f:PL.f,x:PL.x,z:PL.z};
     if(n.stairF&&(PL.hide||(n.f===PL.f&&!n.sp&&!inShaft(PL.x,PL.z)))){n.stairF=0;n.seenT=PL.hide?n.seenT:0}}
-  if(n.mode==='patrol'){n.pose={ph:n.ph,amp:.6};if(see&&Math.hypot(PL.x-n.x,PL.z-n.z)<12){startChase(n);note(`${CHARS[n.id].name}に見つかった！`,'#ff6050');AUD.sting();return}
+  if(n.mode==='patrol'){n.pose={ph:n.ph,amp:.6};if(see&&Math.hypot(PL.x-n.x,PL.z-n.z)<12){startChase(n);AUD.sting();return}
     if(!n.pt||(n.pt[0]===n.f&&Math.hypot(n.pt[1]-n.x,n.pt[2]-n.z)<.6)||(n.ptT-=dt)<0){const f=Math.random()<.55?PL.f:ri(3);const[x,y]=randomCell(f,(x,y)=>f!==PL.f||Math.hypot(x*CS-PL.x,y*CS-PL.z)>10);const c=cellC(x,y);n.pt=[f,c[0],c[1]];n.ptT=40}
     goToward(n,n.pt[0],n.pt[1],n.pt[2],1.7,dt);return}
   if(n.mode==='hunt'){n.pose={ph:n.ph,amp:1,run:1.15,lean:.18,tilt:Math.sin(RT*3)*.4,grin:1,tiny:1,wide:1};n.warpT-=dt;
@@ -586,10 +586,10 @@ function updNPC(n,dt){if(n.mode==='off'||n.mode==='gone'||n.mode==='idle')return
 function catchCheck(n){if(Math.abs(n.base-PL.y)<1.2&&!PL.hide&&Math.hypot(PL.x-n.x,PL.z-n.z)<.75&&MODE==='play')caught(n)}
 function warpNear(n){const f=PL.f;let best=null;for(let i=0;i<200;i++){const[x,y]=randomCell(f);const[cx,cz]=cellC(x,y),d=Math.hypot(cx-PL.x,cz-PL.z);if(d<12||d>28)continue;
     const fw=(Math.sin(PL.yaw)*(cx-PL.x)+Math.cos(PL.yaw)*(cz-PL.z))/d;if(fw>.5&&los(f,PL.x,PL.z,cx,cz))continue;best=[cx,cz];break}
-  if(!best)return;n.f=f;n.base=f*FH;n.x=best[0];n.z=best[1];n.dist=null;n.warpT=rnd(13,19);n.grace=.3;AUD.wail(.5);note('…どこかで、うめき声がした。','#c08080',3)}
+  if(!best)return;n.f=f;n.base=f*FH;n.x=best[0];n.z=best[1];n.dist=null;n.warpT=rnd(13,19);n.grace=.3;AUD.wail(.5)}
 function lostChaser(n){AUD.chase(false);n.lost=0;n.sawHide=0;
   if(n.id==='hayate'){n.mode='patrol';n.pt=null;const f=(PL.f+1+ri(2))%3;const[x,y]=randomCell(f);const c=cellC(x,y);n.f=f;n.base=f*FH;n.x=c[0];n.z=c[1];
-    if(!S.flags.esc1){S.flags.esc1=1;say0([['谷ちゃん','はぁ…はぁ…なんとか…撒いたか…'],['谷ちゃん','なんなんだよ、あいつ…早くここから出ないと…'],['谷ちゃん','外に出るには…鍵が要るよな…']],()=>{setObj(S.keys.includes(1)?'3階の『視聴覚室』を開けよう':'脱出の手がかりを探せ（3階の『島田ゼミ研究室』が怪しい）');checkpoint()})}
+    if(!S.flags.esc1){S.flags.esc1=1;S.obj=S.keys.includes(1)?'3階の『視聴覚室』を開けよう':'脱出の手がかりを探せ（3階の『島田ゼミ研究室』が怪しい）';checkpoint()}
     else{checkpoint()}}
   else{n.mode='gone';setTimeout(checkpoint,50)}}
 /* ---- player ---- */
